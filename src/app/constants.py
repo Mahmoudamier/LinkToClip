@@ -3,7 +3,7 @@
 APP_NAME = "LinkToClip_Windows"
 APP_DISPLAY_NAME = "LinkToClip"
 APP_TAGLINE = "الصق الرابط ← اختر الجودة ← ابدأ التحميل."
-APP_VERSION = "1.0.2"
+APP_VERSION = "1.0.3"
 APP_ORG = "LinkToClip"
 APP_AUTHOR = "LinkToClip contributors"
 APP_GITHUB = "https://github.com/LinkToClip/LinkToClip_Windows"  # update with your repository URL

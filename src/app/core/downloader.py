@@ -30,6 +30,7 @@ from ..constants import (
 from ..extraction.registry import get_provider
 from ..logging_setup import get_logger
 from ..models import DownloadRecord, DownloadRequest
+from .network import resilient_download
 from .ytdlp_options import make_base_options
 
 log = get_logger("downloads")
@@ -129,8 +130,16 @@ class DownloadTask(QObject):
             return "قيّدت المنصة هذا الطلب. انتظر دقائق قليلة ثم حاول مرة أخرى."
         if "no space left" in lowered:
             return "لا توجد مساحة كافية في مجلد التنزيلات."
-        if "fragment" in lowered or "connection" in lowered or "timed out" in lowered:
-            return "انقطع الاتصال. تم الاحتفاظ بالملف الجزئي — اضغط إعادة المحاولة للمتابعة."
+        if (
+            "http error 0" in lowered
+            or "fragment" in lowered
+            or "connection" in lowered
+            or "timed out" in lowered
+        ):
+            return (
+                "تعذّر الوصول للمنصة أثناء التحميل. تم الاحتفاظ بالملف الجزئي — "
+                "اضغط إعادة المحاولة للمتابعة، أو جرّب شبكة أخرى إذا استمرت المشكلة."
+            )
         return "تعذّر إكمال التحميل. تحقّق من الرابط أو جرّب جودة أخرى."
 
     def _execute(self) -> str:
@@ -220,8 +229,7 @@ class DownloadTask(QObject):
                 postprocessor["preferredquality"] = str(self.request.option.key)
             opts["postprocessors"] = [postprocessor]
 
-        with YoutubeDL(opts) as ydl:
-            ydl.download([url])
+        resilient_download(url, opts)
 
         # yt-dlp's final hook carries the post-processed path in requested_downloads.
         for candidate in sorted(self._outputs, key=lambda p: Path(p).stat().st_mtime if Path(p).is_file() else 0):

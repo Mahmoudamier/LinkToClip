@@ -16,6 +16,7 @@ from ..constants import MEDIA_AUDIO, MEDIA_PLAYLIST, MEDIA_VIDEO
 from ..models import MediaInfo, PlaylistInfo, PlaylistItem
 from ..paths import ffmpeg_available
 from .format_logic import build_quality_options
+from .network import resilient_extract_info
 from .ytdlp_options import analysis_options
 
 log = get_logger("analysis")
@@ -36,8 +37,17 @@ def _friendly_error(exc: Exception, provider=None) -> str:
     lowered = message.lower()
     if "unsupported url" in lowered or "no extractor" in lowered:
         return "هذا الرابط ليس من منصة مدعومة أو أنه غير مكتمل."
-    if "unable to download webpage" in lowered or "timed out" in lowered or "connection" in lowered:
-        return "تعذّر الاتصال بالمنصة. تحقّق من اتصال الإنترنت ثم حاول مرة أخرى."
+    if (
+        "http error 0" in lowered
+        or "unable to download webpage" in lowered
+        or "timed out" in lowered
+        or "connection" in lowered
+        or "network is unreachable" in lowered
+    ):
+        return (
+            "تعذّر الوصول إلى المنصة بعد عدة محاولات. جرّب مرة أخرى، أو انتظر قليلًا "
+            "واستخدم شبكة أخرى إذا استمرت المشكلة."
+        )
     if "ffmpeg" in lowered:
         return "مطلوب FFmpeg لقراءة الصيغ المتاحة لهذا الوسيط، لكنه غير موجود."
     return "تعذّر تحليل الرابط. تحقّق منه ثم حاول مرة أخرى."
@@ -73,8 +83,7 @@ class AnalysisTask(QObject):
             raise RuntimeError("yt-dlp غير مثبت. أعد تثبيت LinkToClip.")
 
         url = self.provider.normalize(self.url)
-        with YoutubeDL(analysis_options(self.provider, flat_playlist=True)) as ydl:
-            info = ydl.extract_info(url, download=False)
+        info = resilient_extract_info(url, analysis_options(self.provider, flat_playlist=True))
         if not info:
             raise RuntimeError("لم تُرجع المنصة أي معلومات عن هذا الرابط.")
 
@@ -116,8 +125,7 @@ class AnalysisTask(QObject):
             first_url = items[0].url if items else ""
             if not first_url:
                 raise RuntimeError("أول عنصر في قائمة التشغيل ليس له رابط قابل للاستخدام.")
-            with YoutubeDL(analysis_options(self.provider)) as ydl_full:
-                source_info = ydl_full.extract_info(first_url, download=False)
+            source_info = resilient_extract_info(first_url, analysis_options(self.provider))
             if not source_info:
                 raise RuntimeError("تعذّر فحص أول عنصر في قائمة التشغيل.")
 

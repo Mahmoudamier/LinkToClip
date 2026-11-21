@@ -33,6 +33,12 @@ def setup_logging() -> logging.Logger:
         pass
 
     if sys.stdout is not None:
+        # Frozen Windows builds start with cp1252 stdout; Arabic titles would
+        # otherwise raise UnicodeEncodeError inside the logging handler.
+        try:
+            sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, OSError, ValueError):
+            pass
         stream = logging.StreamHandler(sys.stdout)
         stream.setFormatter(fmt)
         logger.addHandler(stream)

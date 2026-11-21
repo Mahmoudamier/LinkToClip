@@ -196,7 +196,7 @@ class UiSmokeTests(unittest.TestCase):
         from app.constants import APP_VERSION
         from app.ui.icons import app_window_icon
 
-        self.assertEqual(APP_VERSION, "1.0.2")
+        self.assertEqual(APP_VERSION, "1.0.3")
         self.assertFalse(app_window_icon().isNull())
 
 
