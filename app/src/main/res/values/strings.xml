@@ -3,7 +3,7 @@
     <string name="app_name">LinkToClip</string>
     <string name="home_tab">الرئيسية</string>
     <string name="home_title">حمّل ما تريد بسهولة</string>
-    <string name="home_subtitle">الصق رابطًا من يوتيوب أو ساوندكلاود أو فيسبوك أو إنستغرام أو تيك توك</string>
+    <string name="home_subtitle">الصق رابطًا من يوتيوب أو ساوندكلاود أو فيسبوك أو إنستغرام أو تيك توك أو إكس (تويتر)</string>
     <string name="url_hint">الصق رابط الوسائط هنا</string>
     <string name="paste">لصق</string>
     <string name="paste_from_clipboard">لصق من الحافظة</string>
@@ -52,13 +52,13 @@
     <string name="clear_history_confirm">سيتم حذف سجل التنزيلات فقط. الملفات المحفوظة لن تُحذف. هل تريد المتابعة؟</string>
     <string name="confirm">تأكيد</string>
     <string name="about">حول التطبيق</string>
-    <string name="app_version">الإصدار 1.0.0</string>
+    <string name="app_version">الإصدار 1.1.0</string>
     <string name="legal_notice">استخدم التطبيق لتنزيل المحتوى الذي تملكه أو لديك إذن بتنزيله فقط. لا يتجاوز التطبيق أنظمة الحماية أو المصادقة.</string>
     <string name="engine_youtube">محرك يوتيوب</string>
     <string name="engine_soundcloud">محرك ساوندكلاود</string>
     <string name="engine_ytdlp">محرك التنزيل المتقدم</string>
     <string name="error_invalid_link">الرابط غير صالح. تأكد من نسخ رابط كامل يبدأ بـ https.</string>
-    <string name="error_unsupported_link">هذا الرابط غير مدعوم. التطبيق يدعم يوتيوب وساوندكلاود وفيسبوك وإنستغرام وتيك توك.</string>
+    <string name="error_unsupported_link">هذا الرابط غير مدعوم. التطبيق يدعم يوتيوب وساوندكلاود وفيسبوك وإنستغرام وتيك توك وإكس (تويتر).</string>
     <string name="error_private">المحتوى خاص أو يتطلب تسجيل الدخول ولا يمكن الوصول إليه.</string>
     <string name="error_deleted">تم حذف هذا المحتوى أو أنه غير متاح.</string>
     <string name="error_network">تعذر الاتصال بالإنترنت. تحقق من الشبكة وحاول مرة أخرى.</string>
@@ -106,6 +106,7 @@
     <string name="platform_facebook">فيسبوك</string>
     <string name="platform_instagram">إنستغرام</string>
     <string name="platform_tiktok">تيك توك</string>
+    <string name="platform_x">إكس (تويتر)</string>
     <string name="playlist_label">قائمة تشغيل</string>
     <string name="choose_playlist_type">نوع التنزيل للقائمة</string>
     <string name="more_items">و %1$d عناصر أخرى</string>
@@ -119,4 +120,15 @@
     <string name="high_quality">عالية الجودة</string>
     <string name="downloads_running">التنزيلات جارية</string>
     <string name="tap_to_open">اضغط لفتح التطبيق</string>
+    <string name="updates">التحديثات</string>
+    <string name="check_for_updates">التحقق من التحديثات</string>
+    <string name="checking_updates">جارٍ التحقق من التحديثات…</string>
+    <string name="current_version">الإصدار الحالي: %1$s</string>
+    <string name="up_to_date">أنت تستخدم أحدث إصدار</string>
+    <string name="update_failed">تعذر التحقق من التحديثات. تحقق من الاتصال وحاول مرة أخرى.</string>
+    <string name="update_available_title">يوجد إصدار جديد</string>
+    <string name="update_available_message">الإصدار الجديد %1$s متاح الآن. نزّله من صفحة الإصدارات على GitHub ثم ثبّته.</string>
+    <string name="update_now">تنزيل التحديث</string>
+    <string name="update_later">لاحقًا</string>
+    <string name="update_downloading">جارٍ فتح صفحة التنزيل…</string>
 </resources>

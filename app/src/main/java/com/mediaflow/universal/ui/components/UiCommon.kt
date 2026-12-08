@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AlternateEmail
 import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.MusicNote
@@ -35,6 +36,7 @@ fun PlatformBadge(platform: Platform, compact: Boolean = false) {
         Platform.FACEBOOK -> Triple(Icons.Filled.ThumbUp, Color(0xFF1877F2), platform.displayName)
         Platform.INSTAGRAM -> Triple(Icons.Filled.CameraAlt, Color(0xFFC13584), platform.displayName)
         Platform.TIKTOK -> Triple(Icons.Filled.MusicNote, Color(0xFFFE2C55), platform.displayName)
+        Platform.X -> Triple(Icons.Filled.AlternateEmail, Color(0xFF1DA1F2), platform.displayName)
     }
     Surface(
         shape = MaterialTheme.shapes.small,

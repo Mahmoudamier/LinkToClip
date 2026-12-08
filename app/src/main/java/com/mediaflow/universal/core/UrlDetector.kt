@@ -13,7 +13,8 @@ object UrlDetector {
         SOUNDCLOUD("soundcloud", 1),
         FACEBOOK("facebook", null),
         INSTAGRAM("instagram", null),
-        TIKTOK("tiktok", null);
+        TIKTOK("tiktok", null),
+        X("x", null);
 
         val displayName: String
             get() = when (this) {
@@ -22,6 +23,7 @@ object UrlDetector {
                 FACEBOOK -> "فيسبوك"
                 INSTAGRAM -> "إنستغرام"
                 TIKTOK -> "تيك توك"
+                X -> "إكس (تويتر)"
             }
     }
 
@@ -53,6 +55,10 @@ object UrlDetector {
         "vm.tiktok.com", "vt.tiktok.com", "www.vm.tiktok.com", "www.vt.tiktok.com"
     )
     private val tiktokShortHosts = setOf("vm.tiktok.com", "vt.tiktok.com", "www.vm.tiktok.com", "www.vt.tiktok.com")
+    private val xHosts = setOf(
+        "x.com", "www.x.com", "mobile.x.com", "m.x.com",
+        "twitter.com", "www.twitter.com", "mobile.twitter.com", "m.twitter.com"
+    )
 
     /** Normalises common "copy paste" variants (missing scheme, extra whitespace, mobile links). */
     fun detect(raw: String?): Result {
@@ -75,6 +81,7 @@ object UrlDetector {
             in facebookHosts -> Platform.FACEBOOK
             in instagramHosts -> Platform.INSTAGRAM
             in tiktokHosts -> Platform.TIKTOK
+            in xHosts -> Platform.X
             else -> return Result.Unsupported
         }
 
@@ -118,6 +125,7 @@ object UrlDetector {
                 if (host in tiktokShortHosts) lower.trim('/').isNotBlank()
                 else listOf("/video/", "/reel/", "/@").any { lower.startsWith(it) }
             }
+            Platform.X -> lower.contains("/status/")
         }
     }
 

@@ -87,7 +87,7 @@ object YtDlpEngine {
             sizeBytes = estimateSize(320_000L, duration),
             bitrateBps = 320_000L,
             engine = ExtractionEngine.YT_DLP,
-            downloadKey = "-f bestaudio -x --audio-format mp3 --audio-quality 0"
+            downloadKey = "-f bestaudio/best -x --audio-format mp3 --audio-quality 0"
         )
 
         MediaInfo(

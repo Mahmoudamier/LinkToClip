@@ -92,10 +92,18 @@ class TikTokProvider : BaseProvider() {
     }
 }
 
+class XProvider : BaseProvider() {
+    override val platform = Platform.X
+    override suspend fun analyze(url: String): MediaInfo = withFallback(url) {
+        YtDlpEngine.analyze(url, platform)
+    }
+}
+
 /** Single entry point for the UI: takes a pasted URL and returns rich media metadata. */
 class MediaAnalyzer {
     private val providers = listOf(
-        YouTubeProvider(), SoundCloudProvider(), FacebookProvider(), InstagramProvider(), TikTokProvider()
+        YouTubeProvider(), SoundCloudProvider(), FacebookProvider(), InstagramProvider(),
+        TikTokProvider(), XProvider()
     )
 
     suspend fun analyze(url: String, platform: Platform): MediaInfo {

@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -40,6 +41,7 @@ import com.mediaflow.universal.data.UserPrefs
 @Composable
 fun SettingsScreen(viewModel: SettingsViewModel) {
     val prefs by viewModel.prefs.collectAsStateWithLifecycle()
+    val updateState by viewModel.update.collectAsStateWithLifecycle()
     val current = prefs ?: UserPrefs()
     var dialog by remember { mutableStateOf<SettingsDialog?>(null) }
     var confirmClear by remember { mutableStateOf(false) }
@@ -109,6 +111,18 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
                 }
             }
         }
+        item { SectionTitle(stringResource(R.string.updates)) }
+        item {
+            SettingsCard {
+                SettingsRow(
+                    title = stringResource(R.string.check_for_updates),
+                    value = updateStatusText(updateState),
+                    icon = Icons.Filled.Refresh,
+                    onClick = { viewModel.checkForUpdates() }
+                )
+            }
+        }
+
         item { androidx.compose.foundation.layout.Spacer(Modifier.padding(bottom = 24.dp)) }
     }
 
@@ -153,6 +167,35 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
             dismissButton = { TextButton(onClick = { confirmClear = false }) { Text(stringResource(R.string.cancel)) } }
         )
     }
+
+    val available = updateState as? UpdateUiState.Available
+    if (available != null) {
+        AlertDialog(
+            onDismissRequest = { viewModel.dismissUpdate() },
+            title = { Text(stringResource(R.string.update_available_title)) },
+            text = { Text(stringResource(R.string.update_available_message, available.version)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.openUrl(available.downloadUrl)
+                    viewModel.dismissUpdate()
+                }) { Text(stringResource(R.string.update_now)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { viewModel.dismissUpdate() }) {
+                    Text(stringResource(R.string.update_later))
+                }
+            }
+        )
+    }
+}
+
+@Composable
+private fun updateStatusText(state: UpdateUiState): String = when (state) {
+    UpdateUiState.Idle -> stringResource(R.string.current_version, BuildConfig.VERSION_NAME)
+    UpdateUiState.Checking -> stringResource(R.string.checking_updates)
+    UpdateUiState.UpToDate -> stringResource(R.string.up_to_date)
+    UpdateUiState.Failed -> stringResource(R.string.update_failed)
+    is UpdateUiState.Available -> stringResource(R.string.update_available_message, state.version)
 }
 
 private enum class SettingsDialog { THEME, QUALITY, FORMAT, LOCATION }

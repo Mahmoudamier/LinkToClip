@@ -44,6 +44,15 @@ class UrlDetectorTest {
     }
 
     @Test
+    fun detectsXTwitterLinks() {
+        assertEquals(UrlDetector.Platform.X, platformOf("https://x.com/user/status/1234567890"))
+        assertEquals(UrlDetector.Platform.X, platformOf("https://twitter.com/user/status/1234567890?s=46"))
+        assertEquals(UrlDetector.Platform.X, platformOf("https://mobile.twitter.com/user/status/1234567890"))
+        assertEquals(UrlDetector.Platform.X, platformOf("https://x.com/i/web/status/1234567890"))
+        assertTrue(UrlDetector.detect("https://x.com/user") is UrlDetector.Result.Unsupported)
+    }
+
+    @Test
     fun detectsPlaylistLinks() {
         val youtube = UrlDetector.detect("https://www.youtube.com/playlist?list=PL123456") as UrlDetector.Result.Detected
         assertEquals(UrlDetector.Platform.YOUTUBE, youtube.platform)

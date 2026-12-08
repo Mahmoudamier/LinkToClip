@@ -3,7 +3,7 @@
     <string name="app_name">LinkToClip</string>
     <string name="home_tab">Home</string>
     <string name="home_title">Download anything, easily</string>
-    <string name="home_subtitle">Paste a link from YouTube, SoundCloud, Facebook, Instagram or TikTok</string>
+    <string name="home_subtitle">Paste a link from YouTube, SoundCloud, Facebook, Instagram, TikTok or X (Twitter)</string>
     <string name="url_hint">Paste a media link here</string>
     <string name="paste">Paste</string>
     <string name="paste_from_clipboard">Paste from clipboard</string>
@@ -52,10 +52,10 @@
     <string name="clear_history_confirm">Only the history will be removed. Saved files stay on your device. Continue?</string>
     <string name="confirm">Confirm</string>
     <string name="about">About</string>
-    <string name="app_version">Version 1.0.0</string>
+    <string name="app_version">Version 1.1.0</string>
     <string name="legal_notice">Only download content you own or have permission to download. This app does not bypass DRM, authentication or platform restrictions.</string>
     <string name="error_invalid_link">Invalid link. Paste a complete URL starting with https.</string>
-    <string name="error_unsupported_link">Unsupported link. YouTube, SoundCloud, Facebook, Instagram and TikTok are supported.</string>
+    <string name="error_unsupported_link">Unsupported link. YouTube, SoundCloud, Facebook, Instagram, TikTok and X (Twitter) are supported.</string>
     <string name="error_private">This content is private or requires sign-in and cannot be accessed.</string>
     <string name="error_deleted">This content was removed or is no longer available.</string>
     <string name="error_network">No internet connection. Check your network and try again.</string>
@@ -100,4 +100,16 @@
     <string name="location_movies_music">Movies &amp; Music / LinkToClip</string>
     <string name="downloads_running">التنزيلات جارية</string>
     <string name="tap_to_open">اضغط لفتح التطبيق</string>
+    <string name="platform_x">X (Twitter)</string>
+    <string name="updates">Updates</string>
+    <string name="check_for_updates">Check for updates</string>
+    <string name="checking_updates">Checking for updates…</string>
+    <string name="current_version">Current version: %1$s</string>
+    <string name="up_to_date">You are on the latest version</string>
+    <string name="update_failed">Could not check for updates. Check your connection and try again.</string>
+    <string name="update_available_title">New version available</string>
+    <string name="update_available_message">Version %1$s is available. Download it from the GitHub releases page and install it.</string>
+    <string name="update_now">Download update</string>
+    <string name="update_later">Later</string>
+    <string name="update_downloading">Opening the download page…</string>
 </resources>
