@@ -4,6 +4,8 @@
 *.spec
 *.zip
 /LinkToClip_Windows.exe
+/_internal/
+/licenses/
 
 # Python
 __pycache__/
