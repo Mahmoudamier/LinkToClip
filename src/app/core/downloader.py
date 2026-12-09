@@ -30,6 +30,7 @@ from ..constants import (
 from ..extraction.registry import get_provider
 from ..logging_setup import get_logger
 from ..models import DownloadRecord, DownloadRequest
+from .editor_compat import EditorCompatCancelled, ensure_editor_compatible
 from .network import resilient_download
 from .ytdlp_options import make_base_options
 
@@ -171,7 +172,7 @@ class DownloadTask(QObject):
                     fraction_base=offset / total_items,
                     fraction_span=1 / total_items,
                 )
-                outputs.append(path)
+                outputs.append(self._finalize_output(path))
         else:
             path = self._download_one(
                 url=self.request.info.url,
@@ -180,7 +181,7 @@ class DownloadTask(QObject):
                 fraction_base=0.0,
                 fraction_span=1.0,
             )
-            outputs.append(path)
+            outputs.append(self._finalize_output(path))
 
         # Prefer the most plausible final file; never report success without one.
         for candidate in reversed(outputs):
@@ -188,6 +189,26 @@ class DownloadTask(QObject):
             if path.is_file() and path.stat().st_size > 0 and not path.name.endswith(".part"):
                 return str(path)
         raise RuntimeError("انتهى التحميل لكن الملف الناتج لم يتم العثور عليه.")
+
+    def _finalize_output(self, path: str) -> str:
+        """Make finished videos open correctly in editing programs."""
+        if not path or self.request.mode != "video":
+            return path
+        try:
+            return ensure_editor_compatible(
+                path,
+                on_status=lambda text: self._emit(
+                    min(1.0, self._progress_base + self._progress_span * 0.99),
+                    0,
+                    0,
+                    0,
+                    None,
+                    text,
+                ),
+                should_cancel=self._cancel.is_set,
+            )
+        except EditorCompatCancelled:
+            raise DownloadCancelled() from None
 
     def _download_one(
         self,
@@ -493,6 +514,9 @@ class DownloadManager(QObject):
             self._finish_task(record_id)
             return
         record.output_path = str(path)
+        suffix = path.suffix.lstrip(".").upper()
+        if suffix:
+            record.format_ext = suffix
         record.progress = 1.0
         record.status = STATUS_COMPLETED
         record.completed_at = datetime.now().isoformat(timespec="seconds")

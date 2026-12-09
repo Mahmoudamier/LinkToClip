@@ -3,10 +3,15 @@
 APP_NAME = "LinkToClip_Windows"
 APP_DISPLAY_NAME = "LinkToClip"
 APP_TAGLINE = "الصق الرابط ← اختر الجودة ← ابدأ التحميل."
-APP_VERSION = "1.0.3"
+APP_VERSION = "1.0.4"
 APP_ORG = "LinkToClip"
 APP_AUTHOR = "LinkToClip contributors"
-APP_GITHUB = "https://github.com/LinkToClip/LinkToClip_Windows"  # update with your repository URL
+APP_REPO = "Mahmoudamier/LinkToClip_Windows"
+APP_GITHUB = f"https://github.com/{APP_REPO}"
+APP_RELEASES_URL = f"{APP_GITHUB}/releases/latest"
+APP_RELEASES_API = f"https://api.github.com/repos/{APP_REPO}/releases/latest"
+APP_DOWNLOAD_URL = f"{APP_GITHUB}/releases/latest/download/LinkToClip_Windows_Portable.zip"
+APP_ANDROID_URL = "https://github.com/Mahmoudamier/LinkToClip"
 
 # Media kind values used throughout the app.
 MEDIA_VIDEO = "video"

@@ -16,6 +16,37 @@ from ..models import QualityOption
 
 _KNOWN_EXTS = {"mp4", "m4a", "mp3", "webm", "opus", "ogg", "mov", "flv"}
 
+# Editing programs (Premiere, After Effects, DaVinci, CapCut, ...) are most
+# reliable with H.264 video and AAC audio inside an MP4 container.  Platforms
+# often expose VP9/AV1 + Opus as the "best" streams, and merging those into MP4
+# produces a file that plays in browsers but opens without audio (or not at
+# all) in editors.  The ranks below make the app choose compatible streams
+# whenever the platform actually offers them.
+_VIDEO_CODEC_PREFERENCE = {
+    "avc1": 6,
+    "h264": 6,
+    "avc3": 6,
+    "hvc1": 4,
+    "hev1": 4,
+    "hevc": 4,
+    "h265": 4,
+    "vp9": 2,
+    "vp09": 2,
+    "av01": 1,
+    "av1": 1,
+}
+_AUDIO_CODEC_PREFERENCE = {
+    "mp4a": 6,
+    "aac": 6,
+    "mp3": 5,
+    "opus": 2,
+    "vorbis": 1,
+}
+# Selector fragment that prefers an AAC/M4A audio stream but still falls back
+# to whatever audio the platform exposes.
+_COMPAT_AUDIO = "bestaudio[acodec^=mp4a]/bestaudio[ext=m4a]/bestaudio"
+_COMPAT_AUDIO_GENERIC = "ba[acodec^=mp4a]/ba[ext=m4a]/ba"
+
 
 def human_size(num_bytes: int | float | None) -> str:
     if not num_bytes or num_bytes <= 0:
@@ -83,21 +114,72 @@ def _codec(fmt: dict, key: str) -> str:
     return str(fmt.get(key) or "none").lower()
 
 
+def _codec_score(fmt: dict, key: str, preferences: dict[str, int]) -> int:
+    codec = _codec(fmt, key)
+    for prefix, score in preferences.items():
+        if codec.startswith(prefix):
+            return score
+    return 0
+
+
 def _has_media_stream(fmt: dict) -> bool:
     return _codec(fmt, "vcodec") != "none" or _codec(fmt, "acodec") != "none"
 
 
 def _best_in_group(candidates: list[dict]) -> dict:
-    """Prefer mp4/m4a containers, then known bitrate/size, then HD source ids."""
+    """Prefer editor-friendly codecs, then mp4/m4a, then bitrate/size."""
 
     def rank(fmt: dict):
+        video_score = _codec_score(fmt, "vcodec", _VIDEO_CODEC_PREFERENCE)
+        audio_score = _codec_score(fmt, "acodec", _AUDIO_CODEC_PREFERENCE)
+        has_video = _codec(fmt, "vcodec") != "none"
         ext = _format_ext(fmt)
-        ext_bonus = {"mp4": 3, "m4a": 3, "mp3": 3, "webm": 2, "opus": 2}.get(ext, 1)
+        ext_bonus = {
+            "mp4": 3,
+            "m4a": 3,
+            "mp3": 3,
+            "mov": 3,
+            "webm": 1,
+            "opus": 1,
+            "ogg": 1,
+        }.get(ext, 1)
         format_id = str(fmt.get("format_id") or "").lower()
         id_bonus = 2 if "hd" in format_id else 1 if "sd" in format_id else 0
-        return (ext_bonus, _number(fmt.get("tbr")), _format_size(fmt) or 0, id_bonus)
+        bitrate = _number(fmt.get("tbr"))
+        size = _format_size(fmt) or 0
+        if has_video:
+            # Video quality (bitrate) matters before "has audio already"; when
+            # separate streams are merged we still choose an AAC track.
+            return (video_score, ext_bonus, bitrate, size, audio_score, id_bonus)
+        return (video_score, audio_score, ext_bonus, bitrate, size, id_bonus)
 
     return max(candidates, key=rank)
+
+
+def _has_aac_audio(formats: list[dict]) -> bool:
+    return any(
+        _codec_score(fmt, "acodec", {"mp4a": 1, "aac": 1}) > 0
+        for fmt in formats
+        if _codec(fmt, "acodec") != "none"
+    )
+
+
+def _compat_audio_selector(audio_formats: list[dict]) -> str:
+    """Use a known-AAC stream when one exists, otherwise the generic bestaudio."""
+    return _COMPAT_AUDIO if _has_aac_audio(audio_formats) else "bestaudio"
+
+
+def _video_codec_label(fmt: dict) -> str:
+    codec = _codec(fmt, "vcodec")
+    if codec.startswith(("avc1", "avc3", "h264")):
+        return "H.264"
+    if codec.startswith(("hvc1", "hev1", "hevc", "h265")):
+        return "HEVC"
+    if codec.startswith(("vp9", "vp09")):
+        return "VP9"
+    if codec.startswith(("av01", "av1")):
+        return "AV1"
+    return ""
 
 
 def _source_detail(fmt: dict, prefix: str = "") -> str:
@@ -171,6 +253,7 @@ def build_quality_options(
     audio_bitrate_estimate = 0
     if best_audio is not None:
         audio_bitrate_estimate = int(_number(best_audio.get("tbr")) or _number(best_audio.get("abr")))
+    merged_audio = _compat_audio_selector(audio_only or audio_all)
 
     video_options: list[QualityOption] = []
     for height in sorted(video_candidates):
@@ -182,8 +265,16 @@ def build_quality_options(
 
         fmt_id = str(chosen.get("format_id") or "")
         if needs_merge:
-            selector = f"{fmt_id}+bestaudio"
-            generic = f"bv*[height={height}]+ba/b[height={height}]/best[height={height}]/fail"
+            selector = f"{fmt_id}+{merged_audio}"
+            # Playlist items are resolved independently, so use a generic
+            # selector that still prefers H.264 video and AAC audio.
+            generic = (
+                f"bv*[height={height}][vcodec^=avc1]+{_COMPAT_AUDIO_GENERIC}/"
+                f"bv*[height={height}][vcodec^=avc1]+ba/"
+                f"bv*[height={height}]+{_COMPAT_AUDIO_GENERIC}/"
+                f"bv*[height={height}]+ba/"
+                f"b[height={height}]/best[height={height}]/fail"
+            )
         else:
             selector = fmt_id
             generic = f"b[height={height}]/best[height={height}]/fail"
@@ -194,6 +285,9 @@ def build_quality_options(
 
         fps = int(_number(chosen.get("fps")))
         detail_parts = [_format_ext(chosen).upper()]
+        codec_label = _video_codec_label(chosen)
+        if codec_label:
+            detail_parts.append(codec_label)
         if needs_merge:
             detail_parts.append("مدموج")
         if fps:

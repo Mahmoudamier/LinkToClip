@@ -196,8 +196,17 @@ class UiSmokeTests(unittest.TestCase):
         from app.constants import APP_VERSION
         from app.ui.icons import app_window_icon
 
-        self.assertEqual(APP_VERSION, "1.0.3")
+        self.assertEqual(APP_VERSION, "1.0.4")
         self.assertFalse(app_window_icon().isNull())
+
+    def test_update_check_control_present(self):
+        window = MainWindow()
+        self.assertEqual(
+            window.settings_view.update_button.text(), "التحقق من التحديثات"
+        )
+        self.assertIn("1.0.4", window.settings_view.update_status.text())
+        self.assertIn("Windows", window.windowTitle())
+        window.close()
 
 
 if __name__ == "__main__":

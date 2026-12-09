@@ -21,6 +21,8 @@ No account, no complicated settings, no media library — just one clear flow.
   - **Video:** 144p → 2160p 4K, depending on the source, with estimated file sizes.
   - **Audio:** real bitrates from the source (e.g. 96, 128, 192 kbps), kept in their original audio stream when possible.
 - Downloads in the background with progress, speed, size and ETA. Pause/resume and cancel are supported.
+- Produces **editor-friendly video files**: H.264 video + AAC audio inside MP4, so they open with sound in Premiere, After Effects, DaVinci Resolve and CapCut. If a platform only offers VP9/AV1 or Opus, the app rewrites the finished file automatically.
+- Has a **check-for-updates** button in Settings: it asks GitHub for the latest release and offers the download link when a newer version exists.
 - Handles playlists as a simple list: choose the whole playlist or only selected items, pick one quality, and every item lands in a folder named after the playlist.
 - Keeps download history between sessions and stores settings in your Windows user profile (not next to the app).
 - Works offline for the interface; internet is only needed for analysis and downloads.

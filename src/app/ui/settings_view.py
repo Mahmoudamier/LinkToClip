@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import threading
 from pathlib import Path
 
-from PySide6.QtCore import QSignalBlocker, Qt, Signal
+from PySide6.QtCore import QObject, QSignalBlocker, Qt, QUrl, Signal
+from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
     QComboBox,
     QFileDialog,
@@ -22,7 +24,29 @@ from PySide6.QtWidgets import (
 )
 
 from ..constants import APP_DISPLAY_NAME, APP_GITHUB, APP_VERSION
+from ..updates import UpdateInfo, check_for_update
 from .icons import icon, logo_pixmap
+
+
+class _UpdateWorker(QObject):
+    """Runs the GitHub request away from the GUI thread."""
+
+    finished = Signal(object)
+    failed = Signal(str)
+
+    def run(self) -> None:
+        try:
+            info = check_for_update(APP_VERSION)
+        except Exception as exc:  # noqa: BLE001 - shown as an Arabic message
+            try:
+                self.failed.emit(str(exc))
+            except RuntimeError:  # window was closed while the check was running
+                pass
+            return
+        try:
+            self.finished.emit(info)
+        except RuntimeError:  # window was closed while the check was running
+            pass
 
 
 class SettingsView(QWidget):
@@ -33,6 +57,8 @@ class SettingsView(QWidget):
         super().__init__(parent)
         self.setObjectName("Root")
         self.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
+        self._update_thread: threading.Thread | None = None
+        self._update_worker: _UpdateWorker | None = None
 
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
@@ -123,7 +149,7 @@ class SettingsView(QWidget):
         about_head.addWidget(logo, 0, Qt.AlignmentFlag.AlignTop)
         about_text = QVBoxLayout()
         about_text.setSpacing(3)
-        name = QLabel(APP_DISPLAY_NAME)
+        name = QLabel(f"{APP_DISPLAY_NAME} (Windows)")
         name.setObjectName("Title")
         about_text.addWidget(name)
         version = QLabel(f"الإصدار {APP_VERSION}  •  Windows 10/11 (64-bit)")
@@ -141,6 +167,19 @@ class SettingsView(QWidget):
         about_text.addWidget(link)
         about_head.addLayout(about_text, 1)
         body.addLayout(about_head)
+
+        update_row = QHBoxLayout()
+        update_row.setSpacing(12)
+        self.update_button = QPushButton("التحقق من التحديثات")
+        self.update_button.setIcon(icon("refresh"))
+        self.update_button.setToolTip("سيتحقق البرنامج من وجود إصدار أحدث على GitHub")
+        self.update_button.clicked.connect(self._check_updates)
+        update_row.addWidget(self.update_button, 0)
+        self.update_status = QLabel(f"أنت تستخدم الإصدار {APP_VERSION}.")
+        self.update_status.setObjectName("Muted")
+        self.update_status.setWordWrap(True)
+        update_row.addWidget(self.update_status, 1)
+        body.addLayout(update_row)
         self.ffmpeg_label = QLabel("")
         self.ffmpeg_label.setObjectName("StatusPill")
         self.ffmpeg_label.setWordWrap(True)
@@ -241,6 +280,69 @@ class SettingsView(QWidget):
             if available
             else "FFmpeg: غير موجود. بعض الصيغ مخفية حتى يتم وضع ffmpeg.exe داخل مجلد tools."
         )
+
+    # ---- updates ----
+    def _check_updates(self) -> None:
+        if self._update_thread is not None and self._update_thread.is_alive():
+            return
+        self.update_button.setEnabled(False)
+        self.update_button.setText("جارٍ التحقق…")
+        self.update_status.setText("جارٍ الاتصال بجيت هب للتحقق من آخر إصدار…")
+        worker = _UpdateWorker(self)
+        worker.finished.connect(self._on_update_checked)
+        worker.failed.connect(self._on_update_failed)
+        self._update_worker = worker
+        self._update_thread = threading.Thread(
+            target=worker.run, name="linktoclip-update-check", daemon=True
+        )
+        self._update_thread.start()
+
+    def _reset_update_button(self) -> None:
+        self.update_button.setEnabled(True)
+        self.update_button.setText("التحقق من التحديثات")
+
+    def _on_update_checked(self, info: UpdateInfo) -> None:
+        self._reset_update_button()
+        if not info.is_newer:
+            self.update_status.setText(f"أنت تستخدم أحدث إصدار ({APP_VERSION}).")
+            box = QMessageBox(self)
+            box.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
+            box.setWindowTitle("لا يوجد تحديث")
+            box.setIcon(QMessageBox.Icon.Information)
+            box.setText(f"أنت تستخدم أحدث إصدار من {APP_DISPLAY_NAME} (Windows).")
+            box.setInformativeText(f"الإصدار الحالي: {APP_VERSION}")
+            box.addButton("حسنًا", QMessageBox.ButtonRole.AcceptRole)
+            box.exec()
+            return
+
+        self.update_status.setText(f"يتوفر إصدار أحدث: {info.latest}")
+        box = QMessageBox(self)
+        box.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
+        box.setWindowTitle("تحديث متاح")
+        box.setIcon(QMessageBox.Icon.Information)
+        box.setText(f"يوجد إصدار أحدث من {APP_DISPLAY_NAME} (Windows).")
+        box.setInformativeText(
+            f"الإصدار الحالي: {APP_VERSION}\n"
+            f"أحدث إصدار: {info.latest}\n\n"
+            "افتح صفحة التنزيل لتحميل النسخة الجديدة؟"
+        )
+        download = box.addButton("تنزيل التحديث", QMessageBox.ButtonRole.YesRole)
+        later = box.addButton("لاحقًا", QMessageBox.ButtonRole.NoRole)
+        box.setDefaultButton(download)
+        box.exec()
+        if box.clickedButton() is download:
+            QDesktopServices.openUrl(QUrl(info.asset_url or info.html_url))
+
+    def _on_update_failed(self, message: str) -> None:
+        self._reset_update_button()
+        self.update_status.setText(message)
+        box = QMessageBox(self)
+        box.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
+        box.setWindowTitle("تعذّر التحقق من التحديثات")
+        box.setIcon(QMessageBox.Icon.Warning)
+        box.setText(message or "تعذّر التحقق من التحديثات الآن. حاول مرة أخرى.")
+        box.addButton("حسنًا", QMessageBox.ButtonRole.AcceptRole)
+        box.exec()
 
     def _browse(self) -> None:
         current = self.folder_edit.text()

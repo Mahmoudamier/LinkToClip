@@ -111,12 +111,17 @@ def _check_link(argv: list[str]) -> bool:
 
 
 def _check_download(argv: list[str]) -> bool:
-    """Hidden diagnostic switch: ``--check-download URL`` performs one tiny download."""
+    """Hidden diagnostic switch: ``--check-download URL`` performs one real download.
+
+    It uses the same editor-friendly selector and compatibility pass as the GUI,
+    then logs the final codecs so a frozen build can be verified end-to-end.
+    """
     if "--check-download" not in argv:
         return False
     import tempfile
     from pathlib import Path
 
+    from app.core.editor_compat import ensure_editor_compatible, probe_media
     from app.core.network import resilient_download
     from app.core.ytdlp_options import make_base_options
     from app.detection import normalize_url
@@ -134,7 +139,12 @@ def _check_download(argv: list[str]) -> bool:
     opts = make_base_options()
     opts.update(
         {
-            "format": "worst[ext=mp4]/worst",
+            "format": (
+                "bv*[height<=720][vcodec^=avc1]+ba[acodec^=mp4a]/"
+                "bv*[height<=720]+ba[acodec^=mp4a]/"
+                "b[height<=720]/best[height<=720]/best"
+            ),
+            "merge_output_format": "mp4",
             "noplaylist": True,
             "paths": {"home": str(folder)},
             "outtmpl": {"default": "check.%(ext)s"},
@@ -142,18 +152,50 @@ def _check_download(argv: list[str]) -> bool:
     )
     try:
         resilient_download(normalize_url(url), opts)
-        files = [p for p in folder.iterdir() if p.is_file() and p.stat().st_size > 0]
-        if files:
-            log.info(
-                "DOWNLOAD SELFTEST OK platform=%s file=%s bytes=%s",
-                provider.key,
-                files[0].name,
-                files[0].stat().st_size,
-            )
-        else:
+        files = [
+            p
+            for p in folder.iterdir()
+            if p.is_file() and p.stat().st_size > 0 and not p.name.endswith(".part")
+        ]
+        if not files:
             log.error("DOWNLOAD SELFTEST FAILED: no file was written")
+            return True
+        media = max(files, key=lambda p: p.stat().st_size)
+        final = ensure_editor_compatible(media, on_status=lambda text: log.info("DOWNLOAD SELFTEST: %s", text))
+        probe = probe_media(final) or {}
+        log.info(
+            "DOWNLOAD SELFTEST OK platform=%s file=%s bytes=%s video=%s audio=%s",
+            provider.key,
+            Path(final).name,
+            Path(final).stat().st_size,
+            probe.get("video_codec") or "?",
+            probe.get("audio_codec") or "none",
+        )
     except Exception as exc:  # noqa: BLE001 - diagnostic output only
         log.error("DOWNLOAD SELFTEST FAILED platform=%s error=%s", provider.key, exc)
+    return True
+
+
+def _check_update(argv: list[str]) -> bool:
+    """Hidden diagnostic switch: ``--check-update`` queries GitHub Releases."""
+    if "--check-update" not in argv:
+        return False
+    from app.logging_setup import setup_logging
+    from app.updates import UpdateCheckError, check_for_update
+
+    log = setup_logging()
+    try:
+        info = check_for_update()
+    except UpdateCheckError as exc:
+        log.error("UPDATE SELFTEST FAILED: %s", exc)
+        return True
+    log.info(
+        "UPDATE SELFTEST OK current=%s latest=%s newer=%s asset=%s",
+        info.current,
+        info.latest,
+        info.is_newer,
+        info.asset_url,
+    )
     return True
 
 
@@ -162,6 +204,8 @@ def main() -> int:
     if _check_link(sys.argv):
         return 0
     if _check_download(sys.argv):
+        return 0
+    if _check_update(sys.argv):
         return 0
 
     from PySide6.QtWidgets import QApplication, QMessageBox
