@@ -46,7 +46,8 @@ requests TikTok requires. No login cookies or private-content bypass is used.
 
 1. Download **`LinkToClip_Windows_Portable.zip`** from the latest release:  
    👉 https://github.com/Mahmoudamier/LinkToClip_Windows/releases/latest
-2. Extract it anywhere — a folder on your desktop, a USB drive, `C:\Apps`, etc.
+2. Extract it anywhere — a folder on your desktop, a USB drive, `C:\Apps`, etc.  
+   The exe sits directly inside the extracted folder (no nested folders to dig through).
 3. Double-click **`LinkToClip_Windows.exe`**.
 
 > لا تحتاج تثبيت Python أو أي برامج إضافية — كل شيء مضمّن داخل الملف، ويعمل على Windows 10/11 (64-bit).
@@ -58,19 +59,14 @@ There is nothing to install. Python, Qt and FFmpeg are all included. The folder 
 ```
 LinkToClip_Windows/
 ├── LinkToClip_Windows.exe      ← double-click this
-├── _internal/                  ← Python runtime, Qt libraries, plugins
+├── _internal/                  ← Python runtime, Qt libraries, plugins, app assets
 ├── tools/
 │   ├── ffmpeg.exe
 │   └── ffprobe.exe
-├── assets/
-│   ├── logo.png                 ← transparent identity (window/taskbar)
-│   ├── logo_transparent.png     ← transparent cutout
-│   └── app.ico                  ← transparent Windows icon
-├── README.md
-├── LICENSE
-├── THIRD_PARTY_NOTICES.md
-├── FFMPEG_LICENSE.txt
-└── VERSION
+└── licenses/
+    ├── LICENSE
+    ├── THIRD_PARTY_NOTICES.md
+    └── FFMPEG_LICENSE.txt
 ```
 
 User data (settings, history, logs) is stored in:

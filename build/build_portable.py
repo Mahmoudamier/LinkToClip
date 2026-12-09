@@ -6,6 +6,9 @@ Usage:
 Result (relative to the project folder):
     dist/LinkToClip_Windows/LinkToClip_Windows.exe
     LinkToClip_Windows_Portable.zip
+
+The ZIP stores the app files at its root (no extra folder level), so extracting
+it with Windows "Extract All" gives one folder that already contains the exe.
 """
 
 from __future__ import annotations
@@ -127,27 +130,40 @@ def assemble() -> None:
     if not exe.is_file():
         raise SystemExit(f"Expected executable was not created: {exe}")
 
+    # Drop files from older layouts: they are already bundled inside _internal
+    # or are not needed to run the app and only clutter the folder.
+    for stale in ("README.md", "VERSION", "assets"):
+        target = APP_FOLDER / stale
+        if target.is_dir():
+            shutil.rmtree(target)
+        elif target.exists():
+            target.unlink()
+
     tools = APP_FOLDER / "tools"
     tools.mkdir(exist_ok=True)
     for tool in ("ffmpeg.exe", "ffprobe.exe"):
         shutil.copy2(ROOT / "tools" / tool, tools / tool)
 
-    for name in ("README.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "FFMPEG_LICENSE.txt", "VERSION"):
+    # Licence/notice files must travel with FFmpeg, but they do not need to sit
+    # next to the exe — keep them together in one small folder.
+    licenses = APP_FOLDER / "licenses"
+    licenses.mkdir(exist_ok=True)
+    for name in ("LICENSE", "THIRD_PARTY_NOTICES.md", "FFMPEG_LICENSE.txt"):
         source = ROOT / name
         if source.is_file():
-            shutil.copy2(source, APP_FOLDER / name)
-    # Keep assets inside the app folder as well, so the layout is self-explanatory.
-    shutil.copytree(ROOT / "assets", APP_FOLDER / "assets", dirs_exist_ok=True)
+            shutil.copy2(source, licenses / name)
 
 
 def make_zip() -> None:
     print(f"Creating {ARCHIVE.name}…")
     if ARCHIVE.exists():
         ARCHIVE.unlink()
+    # Store files at the archive root so extraction creates a single folder
+    # (instead of "<zip name>/LinkToClip_Windows/LinkToClip_Windows.exe").
     with zipfile.ZipFile(ARCHIVE, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
         for path in sorted(APP_FOLDER.rglob("*")):
             if path.is_file():
-                archive.write(path, path.relative_to(DIST))
+                archive.write(path, path.relative_to(APP_FOLDER))
 
 
 def main() -> int:
