@@ -1,0 +1,144 @@
+# ينشر إصدار المنتج الموحّد على GitHub Releases.
+#
+# ⚠️ قاعدة إجبارية: التاج لازم يساوي versionName في apps/android/app/build.gradle.kts
+# والـ release لازم يحتوي LinkToClip.apk — وإلا زر «التحقق من التحديثات» في
+# تطبيق أندرويد هيرجع 404 لكل المستخدمين. التفاصيل في docs/RELEASING.md
+
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  # ------------------------------------------------------------------ أندرويد
+  android:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/android
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: التحقق من مطابقة التاج للنسخة
+        working-directory: .
+        run: |
+          expected="${GITHUB_REF_NAME#v}"
+          actual=$(grep -oP 'versionName\s*=\s*"\K[^"]+' apps/android/app/build.gradle.kts | head -1)
+          echo "tag=$expected versionName=$actual"
+          if [ "$expected" != "$actual" ]; then
+            echo "::error::التاج $expected لا يطابق versionName $actual — ارفع الرقم أو صحّح التاج"
+            exit 1
+          fi
+
+      - name: استعادة مفتاح التوقيع
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          STORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::error::secret ANDROID_KEYSTORE_B64 غير موجود"
+            exit 1
+          fi
+          mkdir -p release
+          echo "$KEYSTORE_B64" | base64 -d > release/linktoclip.jks
+          {
+            echo "sdk.dir=$ANDROID_SDK_ROOT"
+            echo "release.keystore.file=release/linktoclip.jks"
+            echo "release.keystore.password=$STORE_PASS"
+            echo "release.key.alias=${KEY_ALIAS:-mediaflow}"
+            echo "release.key.password=$KEY_PASS"
+          } > local.properties
+
+      - name: بناء APK موقّع
+        run: ./gradlew --no-daemon testReleaseUnitTest assembleRelease
+
+      - name: تجهيز أصل الإصدار
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/artifacts"
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/artifacts/LinkToClip.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: artifacts/LinkToClip.apk
+          if-no-files-found: error
+
+  # ------------------------------------------------------------------ ويندوز
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: apps/desktop
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: apps/desktop/requirements*.txt
+
+      - name: تثبيت الاعتماديات
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: تنزيل FFmpeg
+        run: python build/fetch_tools.py
+
+      - name: اختبارات
+        run: python -m unittest discover -s tests -v
+
+      - name: بناء الحزمة البورتاج
+        run: python build/build_portable.py
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-zip
+          path: apps/desktop/LinkToClip_Windows_Portable.zip
+          if-no-files-found: error
+
+  # ------------------------------------------------------------------ النشر
+  publish:
+    needs: [android, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: التأكد من أسماء الأصول
+        run: |
+          ls -la artifacts
+          test -f artifacts/LinkToClip.apk || { echo "::error::LinkToClip.apk مفقود"; exit 1; }
+          test -f artifacts/LinkToClip_Windows_Portable.zip || { echo "::error::ZIP مفقود"; exit 1; }
+
+      - name: إنشاء Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd artifacts
+          sha256sum * > SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" ./* \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "LinkToClip ${GITHUB_REF_NAME#v}" \
+            --generate-notes

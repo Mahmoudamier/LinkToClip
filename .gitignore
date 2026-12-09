@@ -1,0 +1,39 @@
+# Each app keeps its own .gitignore; this file only covers repo-level noise.
+
+# Editors / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local secrets — never commit
+*.jks
+*.keystore
+local.properties
+.env
+.env.*
+cookies.txt
+
+# Node / web
+node_modules/
+.pnpm-store/
+.turbo/
+.next/
+apps/web/dist/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+apps/desktop/dist/
+apps/desktop/build/installer_output/
+
+# Local test artifacts
+*.log
+tmp/
+scratch/

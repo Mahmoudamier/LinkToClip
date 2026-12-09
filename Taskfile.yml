@@ -1,0 +1,60 @@
+version: '3'
+
+vars:
+  ANDROID_DIR: apps/android
+  DESKTOP_DIR: apps/desktop
+
+tasks:
+  default:
+    cmds:
+      - task --list-all
+
+  # ---------------------------------------------------------------- Android
+  android:build:
+    desc: بناء APK (debug)
+    dir: '{{.ANDROID_DIR}}'
+    cmds:
+      - ./gradlew assembleDebug
+
+  android:release:
+    desc: بناء APK موقّع (يحتاج release/*.jks + local.properties)
+    dir: '{{.ANDROID_DIR}}'
+    cmds:
+      - ./gradlew assembleRelease
+
+  android:test:
+    desc: اختبارات وحدة للأندرويد
+    dir: '{{.ANDROID_DIR}}'
+    cmds:
+      - ./gradlew testDebugUnitTest
+
+  # ---------------------------------------------------------------- Desktop
+  desktop:run:
+    desc: تشغيل تطبيق سطح المكتب من المصدر
+    dir: '{{.DESKTOP_DIR}}'
+    cmds:
+      - python src/main.py
+
+  desktop:test:
+    desc: اختبارات وحدة لسطح المكتب
+    dir: '{{.DESKTOP_DIR}}'
+    cmds:
+      - python -m unittest discover -s tests -v
+
+  desktop:build:
+    desc: بناء الحزمة البورتاج (PyInstaller)
+    dir: '{{.DESKTOP_DIR}}'
+    cmds:
+      - python build/build_portable.py
+
+  # ---------------------------------------------------------------- كلهم
+  test:
+    desc: اختبارات كل التطبيقات المتاحة
+    cmds:
+      - task: android:test
+      - task: desktop:test
+
+  lint:
+    desc: فحص سريع للمسافات والملفات النصية
+    cmds:
+      - git diff --check
