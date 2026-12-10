@@ -9,7 +9,7 @@
 | جهازك | الملف | التثبيت في 30 ثانية |
 | --- | --- | --- |
 | 🤖 **أندرويد 8.0+** | [`LinkToClip.apk`](https://github.com/Mahmoudamier/LinkToClip/releases/latest/download/LinkToClip.apk) | نزّل الملف ← افتحه ← اسمح بـ«تثبيت من هذا المصدر» ← تثبيت |
-| 🪟 **ويندوز 10/11** | [`LinkToClip_Windows_Portable.zip`](https://github.com/Mahmoudamier/LinkToClip_Windows/releases/latest/download/LinkToClip_Windows_Portable.zip) | فك ضغط الملف ← افتح `LinkToClip.exe` (لو ظهر تحذير SmartScreen: More info ← Run anyway) |
+| 🪟 **ويندوز 10/11** | [`LinkToClip_Windows_Portable.zip`](https://github.com/Mahmoudamier/LinkToClip_Windows/releases/latest/download/LinkToClip_Windows_Portable.zip) | فك ضغط الملف ← افتح `LinkToClip_Windows.exe` (لو ظهر تحذير SmartScreen: More info ← Run anyway) |
 | 🍎 **ماك Apple Silicon** (M1 فأحدث) | [`LinkToClip-macos-arm64.zip`](https://github.com/Mahmoudamier/LinkToClip/releases/latest/download/LinkToClip-macos-arm64.zip) | فك الضغط ← اسحب `LinkToClip.app` لمجلد Applications ← أول مرة كليك يمين ← Open |
 | 🍎 **ماك Intel** (أجهزة أقدم) | [`LinkToClip-macos-x86_64.zip`](https://github.com/Mahmoudamier/LinkToClip/releases/latest/download/LinkToClip-macos-x86_64.zip) | نفس الخطوات. مش متأكد من المعالج؟ Apple ← **About This Mac** |
 | 🐧 **لينكس** | [`AppImage`](https://github.com/Mahmoudamier/LinkToClip/releases/latest/download/LinkToClip-linux-x86_64.AppImage) · [`.deb`](https://github.com/Mahmoudamier/LinkToClip/releases/latest/download/LinkToClip-linux-amd64.deb) · [`.tar.gz`](https://github.com/Mahmoudamier/LinkToClip/releases/latest/download/LinkToClip-linux-x86_64.tar.gz) | AppImage: كليك يمين ← Properties ← Allow executing ← Open. أو: `sudo apt install ./LinkToClip-linux-amd64.deb` |
