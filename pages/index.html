@@ -305,6 +305,14 @@
 
   <script>
     (function () {
+      // GitHub Pages caches this HTML for ~10 minutes. Reload once through a
+      // cache-busted URL so a visitor never sees yesterday's copy of the page
+      // (which could still point at a file that no longer exists).
+      if (!/[?&]r=/.test(location.search)) {
+        location.replace(location.pathname + "?r=" + Date.now());
+        return;
+      }
+
       var BASE = "https://github.com/Mahmoudamier/LinkToClip/releases/latest/download/";
       var RELEASES_URL = "https://github.com/Mahmoudamier/LinkToClip/releases/latest";
       var RELEASE_API = "https://api.github.com/repos/Mahmoudamier/LinkToClip/releases/latest";
