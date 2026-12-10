@@ -226,6 +226,8 @@ jobs:
     needs: [android, windows, linux, macos]
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+
       - uses: actions/download-artifact@v4
         with:
           path: artifacts
@@ -242,6 +244,39 @@ jobs:
           test -f artifacts/LinkToClip-macos-arm64.zip || { echo "::error::ماك Apple Silicon مفقود"; exit 1; }
           test -f artifacts/LinkToClip-macos-x86_64.zip || { echo "::error::ماك Intel مفقود"; exit 1; }
 
+      # صفحة الإصدار هي أول حاجة الناس بتشوفها: جدول واضح لكل جهاز + روابط
+      # تحميل مباشرة، بدل قائمة Assets الأبجدية اللي بتلخبط المستخدم العادي.
+      - name: تجهيز صفحة الإصدار
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python - <<'PY'
+          import os
+          import pathlib
+
+          tag = os.environ["GITHUB_REF_NAME"]
+          repo = os.environ["GITHUB_REPOSITORY"]
+          text = pathlib.Path("docs/RELEASE_NOTES.md").read_text(encoding="utf-8")
+          text = text.replace("{{TAG}}", tag).replace("{{REPO}}", repo)
+
+          # Append the automatic changelog for developers (best effort only).
+          import subprocess
+          try:
+              auto = subprocess.run(
+                  ["gh", "api", f"repos/{repo}/releases/generate-notes",
+                   "-f", f"tag_name={tag}", "--jq", ".body"],
+                  check=True, capture_output=True, text=True,
+              ).stdout.strip()
+          except Exception:
+              auto = ""
+          if auto:
+              text += "\n\n---\n\n## تفاصيل التغييرات (للمطوّرين)\n\n" + auto + "\n"
+
+          out = pathlib.Path(os.environ["RUNNER_TEMP"]) / "release-notes.md"
+          out.write_text(text, encoding="utf-8")
+          print(f"notes: {out} ({len(text)} chars)")
+          PY
+
       - name: إنشاء Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -250,5 +285,5 @@ jobs:
           sha256sum * > SHA256SUMS.txt
           gh release create "$GITHUB_REF_NAME" ./* \
             --repo "$GITHUB_REPOSITORY" \
-            --title "LinkToClip ${GITHUB_REF_NAME#v}" \
-            --generate-notes
+            --title "LinkToClip ${GITHUB_REF_NAME} — نزّل النسخة المناسبة لجهازك" \
+            --notes-file "$RUNNER_TEMP/release-notes.md"

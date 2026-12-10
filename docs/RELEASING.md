@@ -38,6 +38,29 @@ v1.2.0
 `release.yml` بيبني الأصول دي كلها من تاج واحد ويرفض النشر لو أي أصل ناقص
 (أندرويد ← `android`، ويندوز ← `windows`، لينكس ← `linux`، ماك ← `macos` ×2).
 
+## صفحة الإصدار: أول حاجة الناس بتشوفها
+
+80% من المستخدمين هيفتحوا صفحة الـ Release ومش هيعرفوا يختاروا من قائمة Assets
+الأبجدية. عشان كده نص صفحة الإصدار مش تلقائي — بيتولّد من
+[`docs/RELEASE_NOTES.md`](RELEASE_NOTES.md):
+
+- جدول مرتّب: **موبايل** (أندرويد ← آيفون) بعدين **كمبيوتر** (ويندوز ← ماك Arm ← ماك Intel ← لينكس).
+- رابط تحميل مباشر لكل ملف (بيتعوض فيه `{{TAG}}` و`{{REPO}}` وقت النشر).
+- تنبيه إن قسم Assets أبجدي، وإن الجدول هو المرجع.
+- ملاحظات صريحة عن الآيفون (من المصدر) والموقع (مش مستضاف).
+- في الآخر changelog تلقائي للمطوّرين.
+
+⚠️ لو غيّرت اسم أي أصل، لازم تغيّره في **كل** الأماكن دي:
+
+| المكان | الاستخدام |
+| --- | --- |
+| `.github/workflows/release.yml` | بناء ورفع الأصل |
+| `docs/RELEASE_NOTES.md` | صفحة الإصدار |
+| `README.md` | جدول التحميل |
+| `apps/web/index.html` | روابط الموقع |
+
+`ci-web.yml` بيفشل تلقائيًا لو اسم أصل ناقص من أي مكان.
+
 شروط:
 
 1. `apps/android/app/build.gradle.kts` → `versionName = "1.2.0"` و`versionCode` يزيد.
@@ -73,8 +96,8 @@ v1.2.0
 gh release create v1.2.0 \
   "LinkToClip_Windows_Portable.zip" \
   --repo Mahmoudamier/LinkToClip_Windows \
-  --title "LinkToClip 1.2.0" \
-  --notes "نفس ملاحظات الإصدار الرئيسي"
+  --title "LinkToClip ${GITHUB_REF_NAME:-v1.2.0} — ويندوز" \
+  --notes "نزّل LinkToClip_Windows_Portable.zip وفك الضغط وشغّل LinkToClip_Windows.exe. نفس نسخة ويندوز الموجودة في إصدار LinkToClip الرئيسي."
 ```
 
 (أو انسخ الـ release من واجهة جيت هب.) مستودع `LinkToClip_Windows` يفضل **مؤرشف
@@ -85,8 +108,9 @@ gh release create v1.2.0 \
 - [ ] رقم الإصدار متطابق في التاج + Gradle + `constants.py`.
 - [ ] `task test` أخضر.
 - [ ] APK موقّع بنفس المفتاح (التحديثات بتركب فوق بعضها).
-- [ ] أسماء الأصول بالحرف زي الجدول أعلاه.
+- [ ] أسماء الأصول بالحرف زي الجدول أعلاه، وموجودة في `docs/RELEASE_NOTES.md` و`README.md`.
 - [ ] `LinkToClip.apk` مرفوع على **آخر** release عادي.
 - [ ] نسختا ماك (`arm64` و`x86_64`) موجودتين في نفس الـ release.
 - [ ] `LinkToClip-linux-*.AppImage` و`.deb` و`.tar.gz` موجودين.
+- [ ] صفحة الإصدار اتولّدت بالجدول العربي (اتأكد من الرابط المباشر لأول ملف).
 - [ ] الـ release متزامن في `LinkToClip_Windows`.

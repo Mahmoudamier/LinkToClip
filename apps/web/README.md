@@ -58,7 +58,8 @@ docker run -d --restart=always -p 8787:8787 linktoclip-api
 - على ماك بيفرّق بين Apple Silicon وIntel مع طريقة التأكد من شاشة **About This Mac**.
 
 كل الروابط بتشاور على `releases/latest/download/<اسم الملف>` في مستودع `LinkToClip`
-(عدا ويندوز لسه على `LinkToClip_Windows` عشان المحدّث الذاتي بتاعه). لو غيّرت اسم أصل في
+(كل الملفات في إصدار واحد على `LinkToClip`، بما فيها ZIP ويندوز؛ مستودع
+`LinkToClip_Windows` بيفضل بيستقبل نفس الـZIP عشان المحدّث الذاتي بتاعه). لو غيّرت اسم أصل في
 الإصدار، عدّل الاسم في [`index.html`](index.html) هنا كمان — راجع [`docs/RELEASING.md`](../../docs/RELEASING.md).
 
 ## الملفات

@@ -7,6 +7,8 @@ on:
       - 'services/api/**'
       - 'apps/desktop/src/app/core/format_logic.py'
       - 'apps/desktop/src/app/extraction/**'
+      - 'README.md'
+      - 'docs/RELEASE_NOTES.md'
       - '.github/workflows/ci-web.yml'
       - '.github/workflows/release.yml'
   push:
@@ -14,6 +16,8 @@ on:
     paths:
       - 'apps/web/**'
       - 'services/api/**'
+      - 'README.md'
+      - 'docs/RELEASE_NOTES.md'
 
 concurrency:
   group: ci-web-${{ github.ref }}
@@ -53,23 +57,35 @@ jobs:
           import re
           from pathlib import Path
 
-          html = Path("apps/web/index.html").read_text(encoding="utf-8")
-          workflow = Path(".github/workflows/release.yml").read_text(encoding="utf-8")
-
           required = [
               "LinkToClip.apk",
+              "LinkToClip_Windows_Portable.zip",
               "LinkToClip-macos-arm64.zip",
               "LinkToClip-macos-x86_64.zip",
               "LinkToClip-linux-x86_64.AppImage",
               "LinkToClip-linux-amd64.deb",
               "LinkToClip-linux-x86_64.tar.gz",
           ]
-          missing = [name for name in required if name not in html]
-          if missing:
-              raise SystemExit(f"website is missing download links: {missing}")
+
+          html = Path("apps/web/index.html").read_text(encoding="utf-8")
+          readme = Path("README.md").read_text(encoding="utf-8")
+          notes = Path("docs/RELEASE_NOTES.md").read_text(encoding="utf-8")
+          workflow = Path(".github/workflows/release.yml").read_text(encoding="utf-8")
+
+          for label, text in (("website", html), ("README", readme), ("release notes", notes)):
+              missing = [name for name in required if name not in text]
+              if missing:
+                  raise SystemExit(f"{label} is missing download links: {missing}")
+
+          for placeholder in ("{{TAG}}", "{{REPO}}"):
+              if placeholder not in notes:
+                  raise SystemExit(f"docs/RELEASE_NOTES.md lost the {placeholder} placeholder")
+
+          if "--notes-file" not in workflow:
+              raise SystemExit("release workflow no longer uses docs/RELEASE_NOTES.md")
 
           links = re.findall(r"releases/latest/download/([A-Za-z0-9._-]+)", html)
-          unknown = [name for name in links if name not in required and not name.endswith(".zip")]
+          unknown = [name for name in links if name not in required]
           if unknown:
               raise SystemExit(f"website points at unpublished assets: {unknown}")
 
