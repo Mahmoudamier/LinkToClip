@@ -28,7 +28,14 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
+      # The runners already ship an Android SDK. setup-android@v3 is avoided on
+      # purpose: it installs the legacy "tools" package, which no longer exists.
+      - name: Android SDK
+        run: |
+          echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
+          sdkmanager=$(ls "$ANDROID_SDK_ROOT"/cmdline-tools/*/bin/sdkmanager | head -1)
+          yes | "$sdkmanager" --licenses >/dev/null 2>&1 || true
+          "$sdkmanager" --install "platforms;android-35" "build-tools;35.0.0" >/dev/null
 
       - uses: gradle/actions/setup-gradle@v4
 

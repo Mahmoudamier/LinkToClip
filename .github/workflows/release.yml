@@ -32,7 +32,14 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
+      # Runners ship an Android SDK; installing the legacy "tools" package via
+      # android-actions/setup-android fails on current images.
+      - name: Android SDK
+        run: |
+          sdkmanager=$(ls "$ANDROID_SDK_ROOT"/cmdline-tools/*/bin/sdkmanager | head -1)
+          yes | "$sdkmanager" --licenses >/dev/null 2>&1 || true
+          "$sdkmanager" --install "platforms;android-35" "build-tools;35.0.0" >/dev/null
+
       - uses: gradle/actions/setup-gradle@v4
 
       - name: التحقق من مطابقة التاج للنسخة
