@@ -4,7 +4,7 @@ enum AppConfig {
     /// Change this to your deployed API (the same server that serves the website).
     static let defaultAPIBase = "https://api.linktoclip.example.com"
     static let repository = URL(string: "https://github.com/Mahmoudamier/LinkToClip")!
-    static let appVersion = "1.1.0"
+    static let appVersion = "1.1.1"
 }
 
 enum Theme {

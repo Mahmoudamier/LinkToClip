@@ -196,17 +196,17 @@ class UiSmokeTests(unittest.TestCase):
         from app.constants import APP_VERSION
         from app.ui.icons import app_window_icon
 
-        self.assertEqual(APP_VERSION, "1.0.4")
+        self.assertRegex(APP_VERSION, r"^\d+\.\d+\.\d+$")
         self.assertFalse(app_window_icon().isNull())
 
     def test_update_check_control_present(self):
-        from app.constants import APP_PLATFORM
+        from app.constants import APP_PLATFORM, APP_VERSION
 
         window = MainWindow()
         self.assertEqual(
             window.settings_view.update_button.text(), "التحقق من التحديثات"
         )
-        self.assertIn("1.0.4", window.settings_view.update_status.text())
+        self.assertIn(APP_VERSION, window.settings_view.update_status.text())
         self.assertIn(APP_PLATFORM, window.windowTitle())
         window.close()
 

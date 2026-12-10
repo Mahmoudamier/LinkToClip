@@ -22,7 +22,7 @@ else:
     APP_TOOL_NAME = "ffmpeg"
 APP_DISPLAY_NAME = "LinkToClip"
 APP_TAGLINE = "الصق الرابط ← اختر الجودة ← ابدأ التحميل."
-APP_VERSION = "1.0.4"
+APP_VERSION = "1.1.1"
 APP_ORG = "LinkToClip"
 APP_AUTHOR = "LinkToClip contributors"
 

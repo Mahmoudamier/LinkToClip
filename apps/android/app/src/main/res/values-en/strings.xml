@@ -52,7 +52,7 @@
     <string name="clear_history_confirm">Only the history will be removed. Saved files stay on your device. Continue?</string>
     <string name="confirm">Confirm</string>
     <string name="about">About</string>
-    <string name="app_version">Version 1.1.0</string>
+    <string name="app_version">Version 1.1.1</string>
     <string name="legal_notice">Only download content you own or have permission to download. This app does not bypass DRM, authentication or platform restrictions.</string>
     <string name="error_invalid_link">Invalid link. Paste a complete URL starting with https.</string>
     <string name="error_unsupported_link">Unsupported link. YouTube, SoundCloud, Facebook, Instagram, TikTok and X (Twitter) are supported.</string>

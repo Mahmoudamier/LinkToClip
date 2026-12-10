@@ -52,7 +52,7 @@
     <string name="clear_history_confirm">سيتم حذف سجل التنزيلات فقط. الملفات المحفوظة لن تُحذف. هل تريد المتابعة؟</string>
     <string name="confirm">تأكيد</string>
     <string name="about">حول التطبيق</string>
-    <string name="app_version">الإصدار 1.1.0</string>
+    <string name="app_version">الإصدار 1.1.1</string>
     <string name="legal_notice">استخدم التطبيق لتنزيل المحتوى الذي تملكه أو لديك إذن بتنزيله فقط. لا يتجاوز التطبيق أنظمة الحماية أو المصادقة.</string>
     <string name="engine_youtube">محرك يوتيوب</string>
     <string name="engine_soundcloud">محرك ساوندكلاود</string>
