@@ -1,0 +1,289 @@
+# ينشر إصدار المنتج الموحّد على GitHub Releases.
+#
+# ⚠️ قاعدة إجبارية: التاج لازم يساوي versionName في apps/android/app/build.gradle.kts
+# والـ release لازم يحتوي LinkToClip.apk — وإلا زر «التحقق من التحديثات» في
+# تطبيق أندرويد هيرجع 404 لكل المستخدمين. التفاصيل في docs/RELEASING.md
+
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  # ------------------------------------------------------------------ أندرويد
+  android:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/android
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # Runners ship an Android SDK; installing the legacy "tools" package via
+      # android-actions/setup-android fails on current images.
+      - name: Android SDK
+        run: |
+          sdkmanager=$(ls "$ANDROID_SDK_ROOT"/cmdline-tools/*/bin/sdkmanager | head -1)
+          yes | "$sdkmanager" --licenses >/dev/null 2>&1 || true
+          "$sdkmanager" --install "platforms;android-35" "build-tools;35.0.0" >/dev/null
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: التحقق من مطابقة التاج للنسخة
+        working-directory: .
+        run: |
+          expected="${GITHUB_REF_NAME#v}"
+          actual=$(grep -oP 'versionName\s*=\s*"\K[^"]+' apps/android/app/build.gradle.kts | head -1)
+          echo "tag=$expected versionName=$actual"
+          if [ "$expected" != "$actual" ]; then
+            echo "::error::التاج $expected لا يطابق versionName $actual — ارفع الرقم أو صحّح التاج"
+            exit 1
+          fi
+
+      - name: استعادة مفتاح التوقيع
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          STORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::error::secret ANDROID_KEYSTORE_B64 غير موجود"
+            exit 1
+          fi
+          mkdir -p release
+          echo "$KEYSTORE_B64" | base64 -d > release/linktoclip.jks
+          {
+            echo "sdk.dir=$ANDROID_SDK_ROOT"
+            echo "release.keystore.file=release/linktoclip.jks"
+            echo "release.keystore.password=$STORE_PASS"
+            echo "release.key.alias=${KEY_ALIAS:-mediaflow}"
+            echo "release.key.password=$KEY_PASS"
+          } > local.properties
+
+      - name: بناء APK موقّع
+        run: ./gradlew --no-daemon testReleaseUnitTest assembleRelease
+
+      - name: تجهيز أصل الإصدار
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/artifacts"
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/artifacts/LinkToClip.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: artifacts/LinkToClip.apk
+          if-no-files-found: error
+
+  # ------------------------------------------------------------------ ويندوز
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: apps/desktop
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: apps/desktop/requirements*.txt
+
+      - name: تثبيت الاعتماديات
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: تنزيل FFmpeg
+        run: python build/fetch_tools.py
+
+      - name: اختبارات
+        run: python -m unittest discover -s tests -v
+
+      - name: بناء الحزمة البورتاج
+        run: python build/build_portable.py
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-zip
+          path: apps/desktop/LinkToClip_Windows_Portable.zip
+          if-no-files-found: error
+
+  # ------------------------------------------------------------------ لينكس
+  linux:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/desktop
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: apps/desktop/requirements*.txt
+
+      - name: مكتبات Qt وFFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libegl1 libgl1 libxkbcommon-x11-0 libdbus-1-3 libxcb-cursor0 \
+            libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 \
+            libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libfuse2 \
+            ffmpeg dpkg
+
+      - name: تثبيت الاعتماديات
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: تجهيز FFmpeg
+        run: python build/fetch_tools.py
+
+      - name: اختبارات
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python -m unittest discover -s tests -v
+
+      - name: بناء AppImage وdeb وtar.gz
+        run: python build/build_unix.py --strict
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: |
+            apps/desktop/LinkToClip-linux-x86_64.AppImage
+            apps/desktop/LinkToClip-linux-amd64.deb
+            apps/desktop/LinkToClip-linux-x86_64.tar.gz
+          if-no-files-found: error
+
+  # ------------------------------------------------------------------ ماك
+  macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # آبل سيليكون (M1 فأحدث)
+          - runner: macos-15
+            arch: arm64
+          # معالجات Intel (أجهزة أقدم)
+          - runner: macos-15-intel
+            arch: x86_64
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        working-directory: apps/desktop
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: apps/desktop/requirements*.txt
+
+      - name: تثبيت الاعتماديات
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: تجهيز FFmpeg (مستقل عن Homebrew)
+        run: |
+          brew install ffmpeg dylibbundler || true
+          python build/fetch_tools.py --system || python build/fetch_tools.py
+
+      - name: اختبارات
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python -m unittest discover -s tests -v
+
+      - name: بناء LinkToClip.app
+        run: python build/build_unix.py --strict
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-${{ matrix.arch }}
+          path: apps/desktop/LinkToClip-macos-${{ matrix.arch }}.zip
+          if-no-files-found: error
+
+  # ------------------------------------------------------------------ النشر
+  publish:
+    needs: [android, windows, linux, macos]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: التأكد من أسماء الأصول
+        run: |
+          ls -la artifacts
+          test -f artifacts/LinkToClip.apk || { echo "::error::LinkToClip.apk مفقود"; exit 1; }
+          test -f artifacts/LinkToClip_Windows_Portable.zip || { echo "::error::ZIP ويندوز مفقود"; exit 1; }
+          test -f artifacts/LinkToClip-linux-x86_64.AppImage || { echo "::error::AppImage مفقود"; exit 1; }
+          test -f artifacts/LinkToClip-linux-amd64.deb || { echo "::error::deb مفقود"; exit 1; }
+          test -f artifacts/LinkToClip-linux-x86_64.tar.gz || { echo "::error::tar.gz مفقود"; exit 1; }
+          test -f artifacts/LinkToClip-macos-arm64.zip || { echo "::error::ماك Apple Silicon مفقود"; exit 1; }
+          test -f artifacts/LinkToClip-macos-x86_64.zip || { echo "::error::ماك Intel مفقود"; exit 1; }
+
+      # صفحة الإصدار هي أول حاجة الناس بتشوفها: جدول واضح لكل جهاز + روابط
+      # تحميل مباشرة، بدل قائمة Assets الأبجدية اللي بتلخبط المستخدم العادي.
+      - name: تجهيز صفحة الإصدار
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python - <<'PY'
+          import os
+          import pathlib
+
+          tag = os.environ["GITHUB_REF_NAME"]
+          repo = os.environ["GITHUB_REPOSITORY"]
+          text = pathlib.Path("docs/RELEASE_NOTES.md").read_text(encoding="utf-8")
+          text = text.replace("{{TAG}}", tag).replace("{{REPO}}", repo)
+
+          # Append the automatic changelog for developers (best effort only).
+          import subprocess
+          try:
+              auto = subprocess.run(
+                  ["gh", "api", f"repos/{repo}/releases/generate-notes",
+                   "-f", f"tag_name={tag}", "--jq", ".body"],
+                  check=True, capture_output=True, text=True,
+              ).stdout.strip()
+          except Exception:
+              auto = ""
+          if auto:
+              text += "\n\n---\n\n## تفاصيل التغييرات (للمطوّرين)\n\n" + auto + "\n"
+
+          out = pathlib.Path(os.environ["RUNNER_TEMP"]) / "release-notes.md"
+          out.write_text(text, encoding="utf-8")
+          print(f"notes: {out} ({len(text)} chars)")
+          PY
+
+      - name: إنشاء Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd artifacts
+          sha256sum * > SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" ./* \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "LinkToClip ${GITHUB_REF_NAME} — نزّل النسخة المناسبة لجهازك" \
+            --notes-file "$RUNNER_TEMP/release-notes.md"

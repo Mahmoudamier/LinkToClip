@@ -1,26 +1,59 @@
-# Local Android SDK / IDE configuration
-local.properties
+# Each app keeps its own .gitignore; this file only covers repo-level noise.
+
+# Editors / OS
 .idea/
-*.iml
 .vscode/
-
-# Build outputs
-.gradle/
-.kotlin/
-build/
-app/build/
-*/build/
-captures/
-.cxx/
-
-# Signing keys — never publish these
-*.jks
-*.keystore
-release/
-
-# Local delivery copies (the APK is published on the GitHub Release page instead)
-deliverables/
-
-# OS files
+*.iml
 .DS_Store
 Thumbs.db
+desktop.ini
+
+# Local secrets — never commit
+*.jks
+*.keystore
+local.properties
+.env
+.env.*
+cookies.txt
+
+# Node / web
+node_modules/
+.pnpm-store/
+.turbo/
+.next/
+apps/web/dist/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+apps/desktop/dist/
+apps/desktop/build/installer_output/
+apps/desktop/build/pyinstaller-work*/
+apps/desktop/build/deb/
+apps/desktop/build/appimage/
+apps/desktop/build/LinkToClip.AppDir/
+apps/desktop/build/*.icns
+apps/desktop/build/*.iconset/
+apps/desktop/build/*.spec
+apps/desktop/tools/
+apps/desktop/LinkToClip-linux-*
+apps/desktop/LinkToClip-macos-*
+apps/desktop/LinkToClip_Windows_Portable.zip
+apps/desktop/LinkToClip_Windows.exe
+apps/desktop/assets/linktoclip.png
+apps/desktop/.appdata/
+
+# iOS / Xcode
+apps/ios/LinkToClip.xcodeproj/
+apps/ios/DerivedData/
+apps/ios/build/
+*.xcuserstate
+
+# Local test artifacts
+*.log
+tmp/
+scratch/

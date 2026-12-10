@@ -1,0 +1,22 @@
+# Build output
+/dist/
+/build/pyinstaller-work/
+*.spec
+*.zip
+/LinkToClip_Windows.exe
+/_internal/
+/licenses/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Local data / logs
+.appdata/
+*.log
+
+# Bundled third-party binaries (fetched by build/fetch_tools.py)
+/tools/*.exe
