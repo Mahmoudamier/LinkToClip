@@ -1,5 +1,6 @@
 """Application-wide constants. Keep this file free of UI and heavy imports."""
 
+import platform
 import sys
 
 APP_NAME = "LinkToClip_Windows"
@@ -24,11 +25,27 @@ APP_TAGLINE = "الصق الرابط ← اختر الجودة ← ابدأ ال
 APP_VERSION = "1.0.4"
 APP_ORG = "LinkToClip"
 APP_AUTHOR = "LinkToClip contributors"
-APP_REPO = "Mahmoudamier/LinkToClip_Windows"
+
+# Update source + asset per platform.  The Windows build keeps reading from
+# LinkToClip_Windows (its packaged updater depends on that repository), while
+# Linux and macOS read the unified releases where their files live.
+if sys.platform == "win32":
+    APP_REPO = "Mahmoudamier/LinkToClip_Windows"
+    APP_UPDATE_ASSET = "LinkToClip_Windows_Portable.zip"
+elif sys.platform == "darwin":
+    APP_REPO = "Mahmoudamier/LinkToClip"
+    _APP_MACHINE = platform.machine().lower() or "arm64"
+    APP_UPDATE_ASSET = (
+        "LinkToClip-macos-arm64.zip" if _APP_MACHINE in {"arm64", "aarch64"} else "LinkToClip-macos-x86_64.zip"
+    )
+else:
+    APP_REPO = "Mahmoudamier/LinkToClip"
+    APP_UPDATE_ASSET = "LinkToClip-linux-x86_64.AppImage"
+
 APP_GITHUB = f"https://github.com/{APP_REPO}"
 APP_RELEASES_URL = f"{APP_GITHUB}/releases/latest"
 APP_RELEASES_API = f"https://api.github.com/repos/{APP_REPO}/releases/latest"
-APP_DOWNLOAD_URL = f"{APP_GITHUB}/releases/latest/download/LinkToClip_Windows_Portable.zip"
+APP_DOWNLOAD_URL = f"{APP_GITHUB}/releases/latest/download/{APP_UPDATE_ASSET}"
 APP_ANDROID_URL = "https://github.com/Mahmoudamier/LinkToClip"
 
 # Media kind values used throughout the app.

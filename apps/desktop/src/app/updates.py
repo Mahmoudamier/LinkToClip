@@ -16,12 +16,14 @@ from typing import Callable
 
 from .constants import (
     APP_DOWNLOAD_URL,
+    APP_NAME,
     APP_RELEASES_API,
     APP_RELEASES_URL,
+    APP_UPDATE_ASSET,
     APP_VERSION,
 )
 
-_ASSET_NAME = "LinkToClip_Windows_Portable.zip"
+_ASSET_NAME = APP_UPDATE_ASSET
 
 
 class UpdateCheckError(Exception):
@@ -67,16 +69,25 @@ def is_newer(latest: str, current: str) -> bool:
 
 def _pick_asset(payload: dict) -> str:
     assets = [asset for asset in (payload.get("assets") or []) if isinstance(asset, dict)]
+    wanted = _ASSET_NAME.lower()
     for asset in assets:
-        if str(asset.get("name") or "").lower() == _ASSET_NAME.lower():
+        if str(asset.get("name") or "").lower() == wanted:
             url = str(asset.get("browser_download_url") or "")
             if url:
                 return url
+
+    # Fall back to a file of the same type that belongs to this platform, so a
+    # Linux build never offers the Windows ZIP (and vice versa).
+    suffix = wanted.rsplit(".", 1)[-1]
     for asset in assets:
-        if str(asset.get("name") or "").lower().endswith(".zip"):
-            url = str(asset.get("browser_download_url") or "")
-            if url:
-                return url
+        name = str(asset.get("name") or "").lower()
+        if not name.endswith("." + suffix):
+            continue
+        if suffix == "zip" and "windows" in name and "windows" not in wanted:
+            continue
+        url = str(asset.get("browser_download_url") or "")
+        if url:
+            return url
     return APP_DOWNLOAD_URL
 
 
@@ -105,7 +116,7 @@ def _fetch_json(url: str, timeout: float = 15.0) -> dict:
         url,
         headers={
             "Accept": "application/vnd.github+json",
-            "User-Agent": f"LinkToClip-Windows/{APP_VERSION}",
+            "User-Agent": f"{APP_NAME}/{APP_VERSION}",
         },
     )
     try:
