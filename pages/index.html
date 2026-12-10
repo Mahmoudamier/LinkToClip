@@ -306,6 +306,8 @@
   <script>
     (function () {
       var BASE = "https://github.com/Mahmoudamier/LinkToClip/releases/latest/download/";
+      var RELEASES_URL = "https://github.com/Mahmoudamier/LinkToClip/releases/latest";
+      var RELEASE_API = "https://api.github.com/repos/Mahmoudamier/LinkToClip/releases/latest";
       var ASSETS = {
         android: { file: "LinkToClip.apk", label: "أندرويد" },
         windows: { file: "LinkToClip_Windows_Portable.zip", label: "ويندوز" },
@@ -347,8 +349,7 @@
 
       function setDownload(key) {
         var asset = ASSETS[key];
-        var url = BASE + asset.file;
-        mainBtn.href = url;
+        mainBtn.href = BASE + asset.file;
         mainBtn.textContent = "تحميل لـ " + asset.label;
         mainBtn.hidden = false;
         fileName.textContent = asset.file;
@@ -357,14 +358,59 @@
         if (key === "windows") showSteps("stepsWindows");
         if (key === "linux") showSteps("stepsLinux");
         if (key === "macArm" || key === "macIntel") showSteps("stepsMac");
-        return url;
       }
 
-      function startDownload(url, label) {
-        status.className = "status good";
-        status.textContent = "بدأ تحميل نسخة " + label + "… لو مبدأش، اضغط الزر فوق.";
-        // Navigating to an attachment URL starts the download and keeps this page.
-        window.location.href = url;
+      // Ask the GitHub API which file actually exists in the latest release.
+      // Returns the direct URL, null when the release is missing the asset, or
+      // undefined when the check itself could not run.
+      function latestAssetUrl(file) {
+        return fetch(RELEASE_API, {
+          headers: { Accept: "application/vnd.github+json" },
+          cache: "no-store"
+        })
+          .then(function (response) {
+            if (!response.ok) throw new Error("http " + response.status);
+            return response.json();
+          })
+          .then(function (release) {
+            var assets = (release && release.assets) || [];
+            for (var i = 0; i < assets.length; i++) {
+              if (assets[i].name === file) return assets[i].browser_download_url;
+            }
+            return null;
+          })
+          .catch(function () {
+            return undefined;
+          });
+      }
+
+      function notReady(asset) {
+        mainBtn.href = RELEASES_URL;
+        mainBtn.textContent = "افتح صفحة الإصدارات";
+        mainBtn.hidden = false;
+        status.className = "status warn";
+        status.textContent =
+          "آخر إصدار منشور لسه مافيهوش " + asset.file + " — جرّب بعد شوية أو افتح صفحة الإصدارات.";
+      }
+
+      function autoDownload(key) {
+        var asset = ASSETS[key];
+        setDownload(key);
+        status.className = "status";
+        status.textContent = "بنتأكد من آخر إصدار…";
+
+        latestAssetUrl(asset.file).then(function (url) {
+          if (!url) {
+            notReady(asset);
+            return;
+          }
+          mainBtn.href = url;
+          status.className = "status good";
+          status.textContent = "بدأ تحميل " + asset.label + "… لو مبدأش، اضغط الزر فوق.";
+          // The URL is a GitHub attachment, so the browser starts the download
+          // and keeps this page visible (no more "Not Found" page).
+          window.location.href = url;
+        });
       }
 
       function render(result) {
@@ -378,40 +424,43 @@
 
         if (result.kind === "mac") {
           detectedText.textContent = "جهازك: ماك";
+          if (result.arch === "x86_64") {
+            status.textContent = "ركّب نسخة Intel.";
+            autoDownload("macIntel");
+            return;
+          }
+          if (result.arch === "arm64") {
+            status.textContent = "ركّب نسخة Apple Silicon.";
+            autoDownload("macArm");
+            return;
+          }
           status.textContent =
-            result.arch === "x86_64"
-              ? "ركّب نسخة Intel."
-              : "اختار النسخة المناسبة لمعالج جهازك — Apple Silicon هي الأكثر شيوعًا.";
-          var primary = result.arch === "x86_64" ? "macIntel" : "macArm";
-          var secondary = primary === "macArm" ? "macIntel" : "macArm";
-          setDownload(primary);
-          altBtn.href = BASE + ASSETS[secondary].file;
-          altBtn.textContent = "أو نزّل نسخة " + ASSETS[secondary].label;
+            "اختار النسخة المناسبة لمعالج جهازك — Apple Silicon هي الأكثر شيوعًا.";
+          setDownload("macArm");
+          altBtn.href = BASE + ASSETS.macIntel.file;
+          altBtn.textContent = "أو نزّل نسخة ماك Intel";
           altBtn.hidden = false;
           return;
         }
 
         if (result.kind === "android") {
           detectedText.textContent = "جهازك: أندرويد";
-          var u1 = setDownload("android");
-          status.textContent = "جاهز — هيبدأ التحميل تلقائيًا.";
-          setTimeout(function () { startDownload(u1, ASSETS.android.label); }, 900);
+          status.textContent = "هنبدأ التحميل تلقائيًا.";
+          autoDownload("android");
           return;
         }
 
         if (result.kind === "windows") {
           detectedText.textContent = "جهازك: ويندوز";
-          var u2 = setDownload("windows");
-          status.textContent = "جاهز — هيبدأ التحميل تلقائيًا.";
-          setTimeout(function () { startDownload(u2, ASSETS.windows.label); }, 900);
+          status.textContent = "هنبدأ التحميل تلقائيًا.";
+          autoDownload("windows");
           return;
         }
 
         if (result.kind === "linux") {
           detectedText.textContent = "جهازك: لينكس";
-          var u3 = setDownload("linux");
           status.textContent = "نسخة AppImage — وهتلاقي .deb و.tar.gz تحت.";
-          setTimeout(function () { startDownload(u3, ASSETS.linux.label); }, 900);
+          autoDownload("linux");
           return;
         }
 
