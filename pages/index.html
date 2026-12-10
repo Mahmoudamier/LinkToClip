@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LinkToClip — نزّل النسخة المناسبة لجهازك</title>
+  <meta name="description" content="رابط واحد لتحميل LinkToClip: أندرويد، ويندوز، ماك، لينكس — دائمًا آخر إصدار، والملف الصح لجهازك يبدأ ينزل تلقائيًا.">
+  <meta name="theme-color" content="#0b0f17">
+  <meta property="og:title" content="LinkToClip — نزّل النسخة المناسبة لجهازك">
+  <meta property="og:description" content="رابط واحد لكل الأجهزة. اختار جهازك أو سيبه يتحدد تلقائيًا، والتحميل يبدأ على طول بآخر إصدار.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <style>
+    @font-face {
+      font-family: "Tajawal";
+      src: url("fonts/Tajawal-Regular.ttf") format("truetype");
+      font-weight: 400;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Tajawal";
+      src: url("fonts/Tajawal-Bold.ttf") format("truetype");
+      font-weight: 700;
+      font-display: swap;
+    }
+
+    :root {
+      --bg: #0a0e17;
+      --card: #121a29;
+      --card-2: #0e1522;
+      --line: #24304a;
+      --text: #e9efff;
+      --muted: #9aa8c7;
+      --accent: #7c5cff;
+      --accent-2: #22d3ee;
+      --ok: #34d399;
+      --warn: #fbbf24;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(900px 500px at 85% -10%, rgba(124, 92, 255, 0.25), transparent 60%),
+        radial-gradient(700px 400px at 5% 0%, rgba(34, 211, 238, 0.16), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      font-family: "Tajawal", "Segoe UI", Tahoma, sans-serif;
+      line-height: 1.7;
+      display: flex;
+      justify-content: center;
+      padding: 28px 18px 48px;
+    }
+
+    main { width: 100%; max-width: 720px; }
+
+    header { text-align: center; margin-bottom: 22px; }
+
+    .logo {
+      width: 84px;
+      height: 84px;
+      border-radius: 22px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      background: #0e1522;
+    }
+
+    h1 {
+      margin: 14px 0 4px;
+      font-size: clamp(30px, 6vw, 44px);
+      letter-spacing: 0.3px;
+    }
+
+    .tagline { margin: 0; color: var(--muted); font-size: 17px; }
+
+    .card {
+      background: linear-gradient(180deg, var(--card), var(--card-2));
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    }
+
+    .detected {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 14px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(124, 92, 255, 0.14);
+      border: 1px solid rgba(124, 92, 255, 0.35);
+      color: #cfc6ff;
+      font-size: 14px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 10px var(--ok);
+    }
+
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 16px 20px;
+      border-radius: 14px;
+      border: 0;
+      background: linear-gradient(135deg, var(--accent), #5b8cff 55%, var(--accent-2));
+      color: #fff;
+      font-family: inherit;
+      font-size: 19px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 14px 30px rgba(91, 108, 255, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 18px 36px rgba(91, 108, 255, 0.45); }
+    .btn:active { transform: translateY(0); }
+    .btn[hidden] { display: none; }
+
+    .btn.ghost {
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 400;
+      box-shadow: none;
+      margin-top: 10px;
+    }
+    .btn.ghost:hover { background: rgba(255, 255, 255, 0.04); }
+
+    .status { margin: 12px 0 0; font-size: 14px; color: var(--muted); min-height: 22px; }
+    .status.good { color: var(--ok); }
+    .status.warn { color: var(--warn); }
+
+    .file {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+      direction: ltr;
+      word-break: break-all;
+    }
+
+    h2 { font-size: 18px; margin: 30px 0 10px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+    }
+
+    .mini {
+      display: block;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      color: var(--text);
+      text-decoration: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .mini:hover { border-color: #3b4b74; background: #141e31; }
+    .mini b { display: block; font-size: 15px; }
+    .mini span { color: var(--muted); font-size: 13px; }
+
+    details {
+      margin-top: 10px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--line);
+    }
+    details summary { cursor: pointer; font-weight: 700; color: #dbe4ff; }
+    details p, details li { color: var(--muted); font-size: 14px; }
+    details ol { padding-inline-start: 20px; margin: 8px 0 0; }
+
+    .note {
+      margin-top: 22px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      background: rgba(251, 191, 36, 0.08);
+      color: #fde68a;
+      font-size: 14px;
+    }
+
+    footer {
+      margin-top: 26px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    footer a { color: #b9c6e6; }
+
+    @media (max-width: 420px) {
+      .card { padding: 18px; }
+      .btn { font-size: 17px; padding: 14px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <img class="logo" src="icon-192.png" alt="LinkToClip">
+      <h1>LinkToClip</h1>
+      <p class="tagline">نزّل الوسائط من يوتيوب وساوندكلاود وفيسبوك وإنستغرام وتيك توك وإكس.</p>
+    </header>
+
+    <section class="card" aria-live="polite">
+      <p class="detected"><span class="dot"></span><span id="detectedText">جارٍ تحديد جهازك…</span></p>
+
+      <a id="mainBtn" class="btn" href="#" hidden>تحميل</a>
+      <a id="altBtn" class="btn ghost" href="#" hidden></a>
+
+      <p id="status" class="status" role="status"></p>
+      <p id="fileName" class="file" hidden></p>
+    </section>
+
+    <h2>خطوات سريعة بعد التحميل</h2>
+
+    <details id="stepsWindows" hidden>
+      <summary>ويندوز</summary>
+      <ol>
+        <li>فك ضغط ملف الـ ZIP في أي مجلد.</li>
+        <li>شغّل <b>LinkToClip_Windows.exe</b> من داخل المجلد.</li>
+        <li>لو ظهرت شاشة زرقاء من Windows: اضغط <b>More info</b> ثم <b>Run anyway</b>.</li>
+      </ol>
+    </details>
+
+    <details id="stepsAndroid" hidden>
+      <summary>أندرويد</summary>
+      <ol>
+        <li>افتح ملف <b>LinkToClip.apk</b> من الإشعارات أو من مجلد التنزيلات.</li>
+        <li>لو ظهر تحذير، اضغط <b>Settings</b> واسمح بـ<b>التثبيت من هذا المصدر</b>.</li>
+        <li>ارجع واضغط <b>تثبيت</b>. بعد كده التطبيق بيتحدّث من نفسه بآخر إصدار.</li>
+      </ol>
+    </details>
+
+    <details id="stepsMac" hidden>
+      <summary>ماك</summary>
+      <ol>
+        <li>فك ضغط الملف، واسحب <b>LinkToClip.app</b> لمجلد <b>Applications</b>.</li>
+        <li>أول مرة: كليك يمين على التطبيق ثم <b>Open</b> (بعد كده يفتح عادي).</li>
+        <li><b>مش متأكد من المعالج؟</b> من قائمة Apple اختار <b>About This Mac</b>: لو مكتوب Apple M… نزّل نسخة Apple Silicon، ولو Intel نزّل نسخة Intel.</li>
+      </ol>
+    </details>
+
+    <details id="stepsLinux" hidden>
+      <summary>لينكس</summary>
+      <ol>
+        <li><b>AppImage:</b> كليك يمين ← Properties ← فعّل <b>Allow executing file as program</b> ← Open.</li>
+        <li><b>أو .deb:</b> <code dir="ltr">sudo apt install ./LinkToClip-linux-amd64.deb</code></li>
+      </ol>
+    </details>
+
+    <h2>لو عايز تختار يدويًا</h2>
+    <div class="grid">
+      <a class="mini" id="manualAndroid" href="https://github.com/Mahmoudamier/LinkToClip/releases/latest/download/LinkToClip.apk">
+        <b>أندرويد</b><span>ملف APK · Android 8+</span>
+      </a>
+      <a class="mini" id="manualWindows" href="https://github.com/Mahmoudamier/LinkToClip/releases/latest/download/LinkToClip_Windows_Portable.zip">
+        <b>ويندوز</b><span>ZIP محمول · Windows 10/11</span>
+      </a>
+      <a class="mini" id="manualMacArm" href="https://github.com/Mahmoudamier/LinkToClip/releases/latest/download/LinkToClip-macos-arm64.zip">
+        <b>ماك Apple Silicon</b><span>M1 فأحدث</span>
+      </a>
+      <a class="mini" id="manualMacIntel" href="https://github.com/Mahmoudamier/LinkToClip/releases/latest/download/LinkToClip-macos-x86_64.zip">
+        <b>ماك Intel</b><span>أجهزة أقدم</span>
+      </a>
+      <a class="mini" id="manualLinux" href="https://github.com/Mahmoudamier/LinkToClip/releases/latest/download/LinkToClip-linux-x86_64.AppImage">
+        <b>لينكس</b><span>AppImage · x86_64</span>
+      </a>
+      <a class="mini" href="https://github.com/Mahmoudamier/LinkToClip/releases/latest">
+        <b>كل الإصدارات</b><span>صفحة الإصدار الرسمية</span>
+      </a>
+    </div>
+
+    <div class="note" id="iosNote" hidden>
+      <b>آيفون / آيباد:</b> مفيش ملف جاهز للتحميل حاليًا — التطبيق موجود في الكود ويحتاج
+      Mac + Xcode + خادم API للبناء والتشغيل. التفاصيل في
+      <a href="https://github.com/Mahmoudamier/LinkToClip/tree/main/apps/ios" style="color:#fde68a">apps/ios</a>.
+    </div>
+
+    <footer>
+      كل الملفات دايمًا <b>آخر إصدار</b> من
+      <a href="https://github.com/Mahmoudamier/LinkToClip/releases/latest">GitHub Releases</a>.
+      <br>LinkToClip — مشروع مفتوح المصدر.
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      var BASE = "https://github.com/Mahmoudamier/LinkToClip/releases/latest/download/";
+      var ASSETS = {
+        android: { file: "LinkToClip.apk", label: "أندرويد" },
+        windows: { file: "LinkToClip_Windows_Portable.zip", label: "ويندوز" },
+        macArm: { file: "LinkToClip-macos-arm64.zip", label: "ماك Apple Silicon" },
+        macIntel: { file: "LinkToClip-macos-x86_64.zip", label: "ماك Intel" },
+        linux: { file: "LinkToClip-linux-x86_64.AppImage", label: "لينكس" }
+      };
+
+      var detectedText = document.getElementById("detectedText");
+      var mainBtn = document.getElementById("mainBtn");
+      var altBtn = document.getElementById("altBtn");
+      var status = document.getElementById("status");
+      var fileName = document.getElementById("fileName");
+      var iosNote = document.getElementById("iosNote");
+
+      var ua = navigator.userAgent || "";
+      var platform =
+        (navigator.userAgentData && navigator.userAgentData.platform) ||
+        navigator.platform ||
+        "";
+
+      var isIOS =
+        /iPad|iPhone|iPod/.test(ua) ||
+        (platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      var isAndroid = /Android/i.test(ua);
+      var isWindows = /Win/i.test(platform) || /Windows/i.test(ua);
+      var isMac = !isIOS && (/Mac/i.test(platform) || /Mac OS X/i.test(ua));
+      var isLinux =
+        !isAndroid &&
+        !/CrOS/i.test(ua) &&
+        (/Linux/i.test(platform) || /Linux/i.test(ua) || /X11/i.test(ua));
+
+      function showSteps(id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.hidden = false;
+        el.open = true;
+      }
+
+      function setDownload(key) {
+        var asset = ASSETS[key];
+        var url = BASE + asset.file;
+        mainBtn.href = url;
+        mainBtn.textContent = "تحميل لـ " + asset.label;
+        mainBtn.hidden = false;
+        fileName.textContent = asset.file;
+        fileName.hidden = false;
+        if (key === "android") showSteps("stepsAndroid");
+        if (key === "windows") showSteps("stepsWindows");
+        if (key === "linux") showSteps("stepsLinux");
+        if (key === "macArm" || key === "macIntel") showSteps("stepsMac");
+        return url;
+      }
+
+      function startDownload(url, label) {
+        status.className = "status good";
+        status.textContent = "بدأ تحميل نسخة " + label + "… لو مبدأش، اضغط الزر فوق.";
+        // Navigating to an attachment URL starts the download and keeps this page.
+        window.location.href = url;
+      }
+
+      function render(result) {
+        if (result.kind === "ios") {
+          detectedText.textContent = "جهازك: آيفون / آيباد";
+          status.className = "status warn";
+          status.textContent = "مفيش ملف آيفون جاهز حاليًا.";
+          iosNote.hidden = false;
+          return;
+        }
+
+        if (result.kind === "mac") {
+          detectedText.textContent = "جهازك: ماك";
+          status.textContent =
+            result.arch === "x86_64"
+              ? "ركّب نسخة Intel."
+              : "اختار النسخة المناسبة لمعالج جهازك — Apple Silicon هي الأكثر شيوعًا.";
+          var primary = result.arch === "x86_64" ? "macIntel" : "macArm";
+          var secondary = primary === "macArm" ? "macIntel" : "macArm";
+          setDownload(primary);
+          altBtn.href = BASE + ASSETS[secondary].file;
+          altBtn.textContent = "أو نزّل نسخة " + ASSETS[secondary].label;
+          altBtn.hidden = false;
+          return;
+        }
+
+        if (result.kind === "android") {
+          detectedText.textContent = "جهازك: أندرويد";
+          var u1 = setDownload("android");
+          status.textContent = "جاهز — هيبدأ التحميل تلقائيًا.";
+          setTimeout(function () { startDownload(u1, ASSETS.android.label); }, 900);
+          return;
+        }
+
+        if (result.kind === "windows") {
+          detectedText.textContent = "جهازك: ويندوز";
+          var u2 = setDownload("windows");
+          status.textContent = "جاهز — هيبدأ التحميل تلقائيًا.";
+          setTimeout(function () { startDownload(u2, ASSETS.windows.label); }, 900);
+          return;
+        }
+
+        if (result.kind === "linux") {
+          detectedText.textContent = "جهازك: لينكس";
+          var u3 = setDownload("linux");
+          status.textContent = "نسخة AppImage — وهتلاقي .deb و.tar.gz تحت.";
+          setTimeout(function () { startDownload(u3, ASSETS.linux.label); }, 900);
+          return;
+        }
+
+        detectedText.textContent = "جهازك غير معروف";
+        status.textContent = "اختار جهازك من القائمة تحت.";
+      }
+
+      function detectMacArch() {
+        return new Promise(function (resolve) {
+          var data = navigator.userAgentData;
+          if (!data || !data.getHighEntropyValues) {
+            resolve(null);
+            return;
+          }
+          data
+            .getHighEntropyValues(["architecture"])
+            .then(function (values) {
+              resolve(values.architecture === "x86" ? "x86_64" : values.architecture === "arm" ? "arm64" : null);
+            })
+            .catch(function () { resolve(null); });
+        });
+      }
+
+      if (isIOS) {
+        render({ kind: "ios" });
+      } else if (isAndroid) {
+        render({ kind: "android" });
+      } else if (isWindows) {
+        render({ kind: "windows" });
+      } else if (isLinux) {
+        render({ kind: "linux" });
+      } else if (isMac) {
+        detectMacArch().then(function (arch) {
+          render({ kind: "mac", arch: arch });
+        });
+      } else {
+        render({ kind: "unknown" });
+      }
+    })();
+  </script>
+</body>
+</html>
