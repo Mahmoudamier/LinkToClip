@@ -26,6 +26,10 @@ def _prepare_ascii_ca_bundle() -> None:
 
         import certifi
 
+        if sys.platform != "win32":
+            # macOS/Linux keep the certifi bundle where it is: paths are UTF-8.
+            return
+
         bundled = Path(certifi.where())
         if not bundled.is_file() or str(bundled).isascii():
             return

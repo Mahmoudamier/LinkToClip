@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 from functools import lru_cache
 
 from PySide6.QtCore import QPointF, QRectF, Qt
@@ -252,7 +253,13 @@ def logo_icon(size: int = 32) -> QIcon:
 
 @lru_cache(maxsize=4)
 def app_window_icon() -> QIcon:
-    """Use the multi-resolution ICO for the window and the Windows taskbar."""
+    """Use the multi-resolution ICO for the window and the Windows taskbar.
+
+    macOS and Linux get the brand logo instead: the docker/menu bar renders the
+    PNG artwork more faithfully, and Qt cannot use ICO for the macOS dock.
+    """
+    if sys.platform != "win32":
+        return logo_icon(128)
     path = assets_dir() / "app.ico"
     windows_icon = QIcon(str(path)) if path.is_file() else QIcon()
     return windows_icon if not windows_icon.isNull() else logo_icon(48)

@@ -29,8 +29,14 @@ v1.2.0
 ├── LinkToClip_Windows_Portable.zip
 ├── LinkToClip-linux-x86_64.AppImage
 ├── LinkToClip-linux-amd64.deb
+├── LinkToClip-linux-x86_64.tar.gz
+├── LinkToClip-macos-arm64.zip
+├── LinkToClip-macos-x86_64.zip
 └── SHA256SUMS.txt
 ```
+
+`release.yml` بيبني الأصول دي كلها من تاج واحد ويرفض النشر لو أي أصل ناقص
+(أندرويد ← `android`، ويندوز ← `windows`، لينكس ← `linux`، ماك ← `macos` ×2).
 
 شروط:
 
@@ -81,4 +87,6 @@ gh release create v1.2.0 \
 - [ ] APK موقّع بنفس المفتاح (التحديثات بتركب فوق بعضها).
 - [ ] أسماء الأصول بالحرف زي الجدول أعلاه.
 - [ ] `LinkToClip.apk` مرفوع على **آخر** release عادي.
+- [ ] نسختا ماك (`arm64` و`x86_64`) موجودتين في نفس الـ release.
+- [ ] `LinkToClip-linux-*.AppImage` و`.deb` و`.tar.gz` موجودين.
 - [ ] الـ release متزامن في `LinkToClip_Windows`.

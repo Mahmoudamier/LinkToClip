@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import os
+import sys
+
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor, QFont, QFontDatabase, QPalette
 
@@ -110,7 +113,40 @@ DARK = {
 
 
 def system_is_light() -> bool:
+    """Detect the OS light/dark preference.
+
+    Windows keeps reading the registry exactly as before; macOS and Linux use
+    their native settings with a safe "light" fallback.
+    """
     try:
+        if sys.platform == "darwin":
+            import subprocess
+
+            result = subprocess.run(
+                ["defaults", "read", "-g", "AppleInterfaceStyle"],
+                capture_output=True,
+                text=True,
+                timeout=2,
+            )
+            return "dark" not in (result.stdout or "").lower()
+
+        if sys.platform.startswith("linux"):
+            import subprocess
+
+            result = subprocess.run(
+                ["gsettings", "get", "org.gnome.desktop.interface", "color-scheme"],
+                capture_output=True,
+                text=True,
+                timeout=2,
+            )
+            scheme = (result.stdout or "").lower()
+            if "dark" in scheme:
+                return False
+            if "default" in scheme or "light" in scheme:
+                return True
+            gtk_theme = (os.environ.get("GTK_THEME") or "").lower()
+            return "dark" not in gtk_theme
+
         import winreg
 
         key = winreg.OpenKey(

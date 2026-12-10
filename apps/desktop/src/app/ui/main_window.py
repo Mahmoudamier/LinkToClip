@@ -20,7 +20,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from ..constants import APP_DISPLAY_NAME, APP_VERSION
+from ..constants import APP_DISPLAY_NAME, APP_PLATFORM, APP_VERSION
 from ..core.downloader import DownloadManager
 from ..core.extractor import AnalysisService
 from ..detection import friendly_url_error
@@ -42,7 +42,7 @@ class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
-        self.setWindowTitle(f"{APP_DISPLAY_NAME} (Windows) {APP_VERSION}")
+        self.setWindowTitle(f"{APP_DISPLAY_NAME} ({APP_PLATFORM}) {APP_VERSION}")
         self.setWindowIcon(app_window_icon())
         self.resize(1020, 760)
         self.setMinimumSize(820, 600)
@@ -83,7 +83,7 @@ class MainWindow(QMainWindow):
         self.downloads_status.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextOnly)
         self.downloads_status.clicked.connect(lambda: self._navigate(1))
         self.status_bar.addPermanentWidget(self.downloads_status)
-        version_label = QLabel(f"الإصدار {APP_VERSION} · Windows")
+        version_label = QLabel(f"الإصدار {APP_VERSION} · {APP_PLATFORM}")
         self.status_bar.addPermanentWidget(version_label)
 
         self._connect_signals()
@@ -111,7 +111,7 @@ class MainWindow(QMainWindow):
         brand = QLabel(APP_DISPLAY_NAME)
         brand.setObjectName("Brand")
         brand_col.addWidget(brand)
-        hint = QLabel("Windows · الصق · اختر · حمّل")
+        hint = QLabel(f"{APP_PLATFORM} · الصق · اختر · حمّل")
         hint.setObjectName("BrandHint")
         brand_col.addWidget(hint)
         bar.addLayout(brand_col)

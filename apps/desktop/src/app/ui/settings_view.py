@@ -23,7 +23,14 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from ..constants import APP_DISPLAY_NAME, APP_GITHUB, APP_VERSION
+from ..constants import (
+    APP_DISPLAY_NAME,
+    APP_GITHUB,
+    APP_PLATFORM,
+    APP_PLATFORM_DETAIL,
+    APP_TOOL_NAME,
+    APP_VERSION,
+)
 from ..updates import UpdateInfo, check_for_update
 from .icons import icon, logo_pixmap
 
@@ -149,10 +156,10 @@ class SettingsView(QWidget):
         about_head.addWidget(logo, 0, Qt.AlignmentFlag.AlignTop)
         about_text = QVBoxLayout()
         about_text.setSpacing(3)
-        name = QLabel(f"{APP_DISPLAY_NAME} (Windows)")
+        name = QLabel(f"{APP_DISPLAY_NAME} ({APP_PLATFORM})")
         name.setObjectName("Title")
         about_text.addWidget(name)
-        version = QLabel(f"الإصدار {APP_VERSION}  •  Windows 10/11 (64-bit)")
+        version = QLabel(f"الإصدار {APP_VERSION}  •  {APP_PLATFORM_DETAIL}")
         version.setObjectName("Muted")
         about_text.addWidget(version)
         license_label = QLabel(
@@ -278,7 +285,10 @@ class SettingsView(QWidget):
         self.ffmpeg_label.setText(
             "FFmpeg: مدمج وجاهز للعمل."
             if available
-            else "FFmpeg: غير موجود. بعض الصيغ مخفية حتى يتم وضع ffmpeg.exe داخل مجلد tools."
+            else (
+                "FFmpeg: غير موجود. بعض الصيغ مخفية حتى يتم وضع "
+                f"{APP_TOOL_NAME} داخل مجلد tools."
+            )
         )
 
     # ---- updates ----
@@ -309,7 +319,7 @@ class SettingsView(QWidget):
             box.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
             box.setWindowTitle("لا يوجد تحديث")
             box.setIcon(QMessageBox.Icon.Information)
-            box.setText(f"أنت تستخدم أحدث إصدار من {APP_DISPLAY_NAME} (Windows).")
+            box.setText(f"أنت تستخدم أحدث إصدار من {APP_DISPLAY_NAME} ({APP_PLATFORM}).")
             box.setInformativeText(f"الإصدار الحالي: {APP_VERSION}")
             box.addButton("حسنًا", QMessageBox.ButtonRole.AcceptRole)
             box.exec()
@@ -320,7 +330,7 @@ class SettingsView(QWidget):
         box.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
         box.setWindowTitle("تحديث متاح")
         box.setIcon(QMessageBox.Icon.Information)
-        box.setText(f"يوجد إصدار أحدث من {APP_DISPLAY_NAME} (Windows).")
+        box.setText(f"يوجد إصدار أحدث من {APP_DISPLAY_NAME} ({APP_PLATFORM}).")
         box.setInformativeText(
             f"الإصدار الحالي: {APP_VERSION}\n"
             f"أحدث إصدار: {info.latest}\n\n"

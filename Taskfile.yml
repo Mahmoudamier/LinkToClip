@@ -47,6 +47,29 @@ tasks:
     cmds:
       - python build/build_portable.py
 
+  desktop:build:unix:
+    desc: بناء لينكس/ماك (AppImage + deb + tar.gz أو .app + zip)
+    dir: '{{.DESKTOP_DIR}}'
+    cmds:
+      - python build/build_unix.py
+
+  # ---------------------------------------------------------------- Web + API
+  api:run:
+    desc: تشغيل خدمة الـ API والموقع معًا على المنفذ 8787
+    dir: services/api
+    cmds:
+      - uvicorn ltc_api.main:app --port 8787 --reload
+
+  web:icons:
+    desc: توليد أيقونات الموقع من اللوجو
+    cmds:
+      - python apps/web/tools/make_icons.py
+
+  ios:icon:
+    desc: توليد أيقونة تطبيق الآيفون
+    cmds:
+      - python apps/ios/tools/make_icon.py
+
   # ---------------------------------------------------------------- كلهم
   test:
     desc: اختبارات كل التطبيقات المتاحة

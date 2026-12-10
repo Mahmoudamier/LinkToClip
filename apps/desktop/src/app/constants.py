@@ -1,6 +1,24 @@
 """Application-wide constants. Keep this file free of UI and heavy imports."""
 
+import sys
+
 APP_NAME = "LinkToClip_Windows"
+
+# Human-facing platform label used by the window title, the about box and the
+# settings screen.  The same code base ships as the Windows, macOS and Linux
+# build, so these strings must not hardcode "Windows".
+if sys.platform == "win32":
+    APP_PLATFORM = "Windows"
+    APP_PLATFORM_DETAIL = "Windows 10/11 (64-bit)"
+    APP_TOOL_NAME = "ffmpeg.exe"
+elif sys.platform == "darwin":
+    APP_PLATFORM = "macOS"
+    APP_PLATFORM_DETAIL = "macOS 12+ (Intel / Apple Silicon)"
+    APP_TOOL_NAME = "ffmpeg"
+else:
+    APP_PLATFORM = "Linux"
+    APP_PLATFORM_DETAIL = "Linux (x86_64)"
+    APP_TOOL_NAME = "ffmpeg"
 APP_DISPLAY_NAME = "LinkToClip"
 APP_TAGLINE = "الصق الرابط ← اختر الجودة ← ابدأ التحميل."
 APP_VERSION = "1.0.4"

@@ -32,6 +32,26 @@ __pycache__/
 .ruff_cache/
 apps/desktop/dist/
 apps/desktop/build/installer_output/
+apps/desktop/build/pyinstaller-work*/
+apps/desktop/build/deb/
+apps/desktop/build/appimage/
+apps/desktop/build/LinkToClip.AppDir/
+apps/desktop/build/*.icns
+apps/desktop/build/*.iconset/
+apps/desktop/build/*.spec
+apps/desktop/tools/
+apps/desktop/LinkToClip-linux-*
+apps/desktop/LinkToClip-macos-*
+apps/desktop/LinkToClip_Windows_Portable.zip
+apps/desktop/LinkToClip_Windows.exe
+apps/desktop/assets/linktoclip.png
+apps/desktop/.appdata/
+
+# iOS / Xcode
+apps/ios/LinkToClip.xcodeproj/
+apps/ios/DerivedData/
+apps/ios/build/
+*.xcuserstate
 
 # Local test artifacts
 *.log
