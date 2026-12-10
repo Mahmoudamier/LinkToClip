@@ -68,7 +68,7 @@ jobs:
           if missing:
               raise SystemExit(f"website is missing download links: {missing}")
 
-          links = re.findall(r"releases/latest/download/([^\"'\\s>]+)", html)
+          links = re.findall(r"releases/latest/download/([A-Za-z0-9._-]+)", html)
           unknown = [name for name in links if name not in required and not name.endswith(".zip")]
           if unknown:
               raise SystemExit(f"website points at unpublished assets: {unknown}")
