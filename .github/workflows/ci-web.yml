@@ -9,6 +9,7 @@ on:
       - 'apps/desktop/src/app/extraction/**'
       - 'README.md'
       - 'docs/RELEASE_NOTES.md'
+      - 'pages/**'
       - '.github/workflows/ci-web.yml'
       - '.github/workflows/release.yml'
   push:
@@ -18,6 +19,7 @@ on:
       - 'services/api/**'
       - 'README.md'
       - 'docs/RELEASE_NOTES.md'
+      - 'pages/**'
 
 concurrency:
   group: ci-web-${{ github.ref }}
@@ -70,9 +72,15 @@ jobs:
           html = Path("apps/web/index.html").read_text(encoding="utf-8")
           readme = Path("README.md").read_text(encoding="utf-8")
           notes = Path("docs/RELEASE_NOTES.md").read_text(encoding="utf-8")
+          pages = Path("pages/index.html").read_text(encoding="utf-8")
           workflow = Path(".github/workflows/release.yml").read_text(encoding="utf-8")
 
-          for label, text in (("website", html), ("README", readme), ("release notes", notes)):
+          for label, text in (
+              ("website", html),
+              ("README", readme),
+              ("release notes", notes),
+              ("download page", pages),
+          ):
               missing = [name for name in required if name not in text]
               if missing:
                   raise SystemExit(f"{label} is missing download links: {missing}")

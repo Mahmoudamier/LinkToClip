@@ -285,5 +285,5 @@ jobs:
           sha256sum * > SHA256SUMS.txt
           gh release create "$GITHUB_REF_NAME" ./* \
             --repo "$GITHUB_REPOSITORY" \
-            --title "LinkToClip ${GITHUB_REF_NAME} — نزّل النسخة المناسبة لجهازك" \
+            --title "LinkToClip ${GITHUB_REF_NAME#v}" \
             --notes-file "$RUNNER_TEMP/release-notes.md"
