@@ -1,0 +1,83 @@
+name: ci-web
+
+on:
+  pull_request:
+    paths:
+      - 'apps/web/**'
+      - 'services/api/**'
+      - 'apps/desktop/src/app/core/format_logic.py'
+      - 'apps/desktop/src/app/extraction/**'
+      - '.github/workflows/ci-web.yml'
+      - '.github/workflows/release.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'apps/web/**'
+      - 'services/api/**'
+
+concurrency:
+  group: ci-web-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: services/api/requirements.txt
+
+      - name: Install API dependencies
+        run: python -m pip install -r services/api/requirements.txt
+
+      - name: API imports without Qt
+        run: |
+          python - <<'PY'
+          import sys
+          sys.path.insert(0, "services/api")
+          import ltc_api.main  # noqa: F401 - fails on the PySide6 app.core import
+          from ltc_api.analyze import analyze, resolve_download  # noqa: F401
+          print("api import ok")
+          PY
+
+      - name: Compile Python helpers
+        run: python -m py_compile apps/web/tools/make_icons.py apps/ios/tools/make_icon.py
+
+      - name: Download links match release assets
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+
+          html = Path("apps/web/index.html").read_text(encoding="utf-8")
+          workflow = Path(".github/workflows/release.yml").read_text(encoding="utf-8")
+
+          required = [
+              "LinkToClip.apk",
+              "LinkToClip-macos-arm64.zip",
+              "LinkToClip-macos-x86_64.zip",
+              "LinkToClip-linux-x86_64.AppImage",
+              "LinkToClip-linux-amd64.deb",
+              "LinkToClip-linux-x86_64.tar.gz",
+          ]
+          missing = [name for name in required if name not in html]
+          if missing:
+              raise SystemExit(f"website is missing download links: {missing}")
+
+          links = re.findall(r"releases/latest/download/([^\"'\\s>]+)", html)
+          unknown = [name for name in links if name not in required and not name.endswith(".zip")]
+          if unknown:
+              raise SystemExit(f"website points at unpublished assets: {unknown}")
+
+          for name in required:
+              if name.endswith(".apk"):
+                  continue
+              if name not in workflow:
+                  raise SystemExit(f"release workflow does not build {name}")
+
+          print("download links ok")
+          PY
