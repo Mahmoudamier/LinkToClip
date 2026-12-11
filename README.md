@@ -15,7 +15,7 @@
 | # | جهازك | الملف | التثبيت في خطوات |
 |:-:|-------|-------|------------------|
 | 1 | **أندرويد 8.0+** | [`LinkToClip.apk`](https://github.com/Mahmoudamier/LinkToClip/releases/latest/download/LinkToClip.apk) | نزّل الملف ← افتحه ← اسمح بـ«تثبيت من هذا المصدر» ← تثبيت (التطبيق بيتحدّث من نفسه) |
-| 2 | **ويندوز 10/11** | [`LinkToClip_Windows_Portable.zip`](https://github.com/Mahmoudamier/LinkToClip/releases/latest/download/LinkToClip_Windows_Portable.zip) | فك الضغط ← شغّل `LinkToClip_Windows.exe` ← لو ظهر تحذير SmartScreen: **More info** ← **Run anyway** |
+| 2 | **ويندوز 10/11** | [`LinkToClip_Windows_Portable.zip`](https://github.com/Mahmoudamier/LinkToClip_Windows/releases/latest/download/LinkToClip_Windows_Portable.zip) | فك الضغط ← شغّل `LinkToClip_Windows.exe` ← لو ظهر تحذير SmartScreen: **More info** ← **Run anyway** |
 
 > صفحة الإصدار قد تُظهر الملفات مرتبة أبجديًا؛ الروابط أعلاه هي الطريقة الأسرع للتحميل.
 

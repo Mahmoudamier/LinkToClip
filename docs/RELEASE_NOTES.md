@@ -7,7 +7,7 @@
 | # | جهازك | الملف | بعد التحميل |
 |:-:|-------|-------|-------------|
 | 1 | **أندرويد 8.0+** | **[LinkToClip.apk](https://github.com/{{REPO}}/releases/download/{{TAG}}/LinkToClip.apk)** | افتح الملف ← اسمح بـ«تثبيت من هذا المصدر» ← تثبيت |
-| 2 | **ويندوز 10/11** | **[LinkToClip_Windows_Portable.zip](https://github.com/{{REPO}}/releases/download/{{TAG}}/LinkToClip_Windows_Portable.zip)** | فك الضغط ← شغّل `LinkToClip_Windows.exe` ← لو ظهر تحذير: **More info** ← **Run anyway** |
+| 2 | **ويندوز 10/11** | **[LinkToClip_Windows_Portable.zip](https://github.com/Mahmoudamier/LinkToClip_Windows/releases/latest/download/LinkToClip_Windows_Portable.zip)** | فك الضغط ← شغّل `LinkToClip_Windows.exe` ← لو ظهر تحذير: **More info** ← **Run anyway** |
 
 ### ⚠️ ترتيب الملفات تحت
 
