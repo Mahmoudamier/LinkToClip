@@ -4,39 +4,20 @@
 
 > الصق الرابط ← اختر صوت أو فيديو ← اختر الجودة ← ابدأ التحميل.
 
-## 🚀 رابط واحد لكل الأجهزة
+## 🚀 رابط واحد للتحميل
 
-**[mahmoudamier.github.io/LinkToClip](https://mahmoudamier.github.io/LinkToClip/)** — افتح اللينك وخلاص:
-الصفحة بتقرأ نوع جهازك (أندرويد / ويندوز / ماك / لينكس) وتبدأ تحميل الملف الصح
-**من آخر إصدار تلقائيًا**. مفيش حساب، مفيش تثبيت، ومفيش لف ودوران.
+**[mahmoudamier.github.io/LinkToClip](https://mahmoudamier.github.io/LinkToClip/)** — افتح اللينك، اختار **أندرويد** أو **ويندوز**، والملف بينزّل فورًا من **آخر إصدار**.
 
 ## ⬇️ نزّل التطبيق
 
-**اختار جهازك من الجدول واضغط على اسم الملف.** كل الملفات موجودة في صفحة واحدة:
 [**أحدث إصدار ← Releases**](https://github.com/Mahmoudamier/LinkToClip/releases/latest)
 
-### 📱 موبايل
+| # | جهازك | الملف | التثبيت في خطوات |
+|:-:|-------|-------|------------------|
+| 1 | **أندرويد 8.0+** | [`LinkToClip.apk`](https://github.com/Mahmoudamier/LinkToClip/releases/latest/download/LinkToClip.apk) | نزّل الملف ← افتحه ← اسمح بـ«تثبيت من هذا المصدر» ← تثبيت (التطبيق بيتحدّث من نفسه) |
+| 2 | **ويندوز 10/11** | [`LinkToClip_Windows_Portable.zip`](https://github.com/Mahmoudamier/LinkToClip/releases/latest/download/LinkToClip_Windows_Portable.zip) | فك الضغط ← شغّل `LinkToClip_Windows.exe` ← لو ظهر تحذير SmartScreen: **More info** ← **Run anyway** |
 
-| # | جهازك | الملف | التثبيت في 30 ثانية |
-|:-:|-------|-------|---------------------|
-| 1 | **أندرويد 8.0+** | [`LinkToClip.apk`](https://github.com/Mahmoudamier/LinkToClip/releases/latest/download/LinkToClip.apk) | نزّل الملف ← افتحه ← اسمح بـ«تثبيت من هذا المصدر» ← تثبيت. بعد كده بيتحدّث من نفسه |
-| 2 | **آيفون / آيباد** | [`apps/ios`](apps/ios/README.md) (من المصدر) | التطبيق جاهز في الكود، لكنه محتاج **خادم `services/api` شغّال + Mac + Xcode** للبناء — مفيش ملف جاهز للتحميل على جيت هب |
-
-### 💻 كمبيوتر
-
-| # | جهازك | الملف | التثبيت في 30 ثانية |
-|:-:|-------|-------|---------------------|
-| 3 | **ويندوز 10/11** | [`LinkToClip_Windows_Portable.zip`](https://github.com/Mahmoudamier/LinkToClip/releases/latest/download/LinkToClip_Windows_Portable.zip) | فك ضغط الملف ← شغّل `LinkToClip_Windows.exe` ← لو ظهر تحذير SmartScreen: **More info** ← **Run anyway** |
-| 4 | **ماك Apple Silicon** (M1 فأحدث) | [`LinkToClip-macos-arm64.zip`](https://github.com/Mahmoudamier/LinkToClip/releases/latest/download/LinkToClip-macos-arm64.zip) | فك الضغط ← اسحب `LinkToClip.app` لمجلد Applications ← أول مرة: كليك يمين ← **Open** |
-| 5 | **ماك Intel** (أجهزة أقدم) | [`LinkToClip-macos-x86_64.zip`](https://github.com/Mahmoudamier/LinkToClip/releases/latest/download/LinkToClip-macos-x86_64.zip) | نفس خطوات نسخة Apple Silicon. **مش متأكد من المعالج؟** Apple ← **About This Mac** |
-| 6 | **لينكس x86_64** | [`AppImage`](https://github.com/Mahmoudamier/LinkToClip/releases/latest/download/LinkToClip-linux-x86_64.AppImage) · [`.deb`](https://github.com/Mahmoudamier/LinkToClip/releases/latest/download/LinkToClip-linux-amd64.deb) · [`.tar.gz`](https://github.com/Mahmoudamier/LinkToClip/releases/latest/download/LinkToClip-linux-x86_64.tar.gz) | AppImage: كليك يمين ← Properties ← **Allow executing** ← Open. أو: `sudo apt install ./LinkToClip-linux-amd64.deb` |
-
-> **صفحة الإصدار** بتعرض الملفات في قسم **Assets** بالترتيب الأبجدي، مش حسب الجهاز —
-> الجدول فوق هو المرجع، وكل رابط فيه بيحمّل الملف الصح على طول. وفي كل إصدار ملف
-> `SHA256SUMS.txt` للتحقق من سلامة الملفات.
-
-> **أسماء الملفات:** `apk` = أندرويد · `Windows_Portable.zip` = ويندوز · `macos-arm64` = ماك حديث ·
-> `macos-x86_64` = ماك قديم · `linux-…AppImage` = لينكس.
+> صفحة الإصدار قد تُظهر الملفات مرتبة أبجديًا؛ الروابط أعلاه هي الطريقة الأسرع للتحميل.
 
 **التحديثات:** أندرويد بيتحدّث من نفسه من هذا المستودع، وويندوز بيتحدّث من نفسه من
 [`LinkToClip_Windows`](https://github.com/Mahmoudamier/LinkToClip_Windows) (نفس ملف الـ ZIP بينشر في الاتنين).

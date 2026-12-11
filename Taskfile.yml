@@ -23,7 +23,7 @@ tasks:
       - ./gradlew assembleRelease
 
   android:test:
-    desc: اختبارات وحدة للأندرويد
+    desc: اختبارات الوحدة
     dir: '{{.ANDROID_DIR}}'
     cmds:
       - ./gradlew testDebugUnitTest
@@ -36,41 +36,18 @@ tasks:
       - python src/main.py
 
   desktop:test:
-    desc: اختبارات وحدة لسطح المكتب
+    desc: اختبارات سطح المكتب
     dir: '{{.DESKTOP_DIR}}'
     cmds:
       - python -m unittest discover -s tests -v
 
   desktop:build:
-    desc: بناء الحزمة البورتاج (PyInstaller)
+    desc: بناء حزمة ويندوز المحمولة (PyInstaller)
     dir: '{{.DESKTOP_DIR}}'
     cmds:
       - python build/build_portable.py
 
-  desktop:build:unix:
-    desc: بناء لينكس/ماك (AppImage + deb + tar.gz أو .app + zip)
-    dir: '{{.DESKTOP_DIR}}'
-    cmds:
-      - python build/build_unix.py
-
-  # ---------------------------------------------------------------- Web + API
-  api:run:
-    desc: تشغيل خدمة الـ API والموقع معًا على المنفذ 8787
-    dir: services/api
-    cmds:
-      - uvicorn ltc_api.main:app --port 8787 --reload
-
-  web:icons:
-    desc: توليد أيقونات الموقع من اللوجو
-    cmds:
-      - python apps/web/tools/make_icons.py
-
-  ios:icon:
-    desc: توليد أيقونة تطبيق الآيفون
-    cmds:
-      - python apps/ios/tools/make_icon.py
-
-  # ---------------------------------------------------------------- كلهم
+  # ----------------------------------------------------------------
   test:
     desc: اختبارات كل التطبيقات المتاحة
     cmds:
@@ -78,6 +55,6 @@ tasks:
       - task: desktop:test
 
   lint:
-    desc: فحص سريع للمسافات والملفات النصية
+    desc: فحص سريع
     cmds:
       - git diff --check

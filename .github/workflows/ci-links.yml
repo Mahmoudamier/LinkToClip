@@ -1,28 +1,27 @@
-name: ci-web
+name: ci-links
+
+# حارس بسيط: أسماء ملفات التحميل لازم تكون واحدة في كل مكان (الموقع + README +
+# صفحة الإصدار + الـ workflow)، عشان أي إصدار جديد ينزل بملفين بس: APK وZIP ويندوز.
 
 on:
   pull_request:
     paths:
-      - 'apps/web/**'
-      - 'services/api/**'
-      - 'apps/desktop/src/app/core/format_logic.py'
-      - 'apps/desktop/src/app/extraction/**'
       - 'README.md'
       - 'docs/RELEASE_NOTES.md'
       - 'pages/**'
-      - '.github/workflows/ci-web.yml'
+      - '.github/workflows/ci-links.yml'
       - '.github/workflows/release.yml'
   push:
     branches: [main]
     paths:
-      - 'apps/web/**'
-      - 'services/api/**'
       - 'README.md'
       - 'docs/RELEASE_NOTES.md'
       - 'pages/**'
+      - '.github/workflows/ci-links.yml'
+      - '.github/workflows/release.yml'
 
 concurrency:
-  group: ci-web-${{ github.ref }}
+  group: ci-links-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -34,24 +33,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-          cache: pip
-          cache-dependency-path: services/api/requirements.txt
-
-      - name: Install API dependencies
-        run: python -m pip install -r services/api/requirements.txt
-
-      - name: API imports without Qt
-        run: |
-          python - <<'PY'
-          import sys
-          sys.path.insert(0, "services/api")
-          import ltc_api.main  # noqa: F401 - fails on the PySide6 app.core import
-          from ltc_api.analyze import analyze, resolve_download  # noqa: F401
-          print("api import ok")
-          PY
-
-      - name: Compile Python helpers
-        run: python -m py_compile apps/web/tools/make_icons.py apps/ios/tools/make_icon.py
 
       - name: Download links match release assets
         run: |
@@ -62,21 +43,14 @@ jobs:
           required = [
               "LinkToClip.apk",
               "LinkToClip_Windows_Portable.zip",
-              "LinkToClip-macos-arm64.zip",
-              "LinkToClip-macos-x86_64.zip",
-              "LinkToClip-linux-x86_64.AppImage",
-              "LinkToClip-linux-amd64.deb",
-              "LinkToClip-linux-x86_64.tar.gz",
           ]
 
-          html = Path("apps/web/index.html").read_text(encoding="utf-8")
           readme = Path("README.md").read_text(encoding="utf-8")
           notes = Path("docs/RELEASE_NOTES.md").read_text(encoding="utf-8")
           pages = Path("pages/index.html").read_text(encoding="utf-8")
           workflow = Path(".github/workflows/release.yml").read_text(encoding="utf-8")
 
           for label, text in (
-              ("website", html),
               ("README", readme),
               ("release notes", notes),
               ("download page", pages),
@@ -92,16 +66,21 @@ jobs:
           if "--notes-file" not in workflow:
               raise SystemExit("release workflow no longer uses docs/RELEASE_NOTES.md")
 
-          links = re.findall(r"releases/latest/download/([A-Za-z0-9._-]+)", html)
+          links = re.findall(r"releases/latest/download/([A-Za-z0-9._-]+)", pages)
           unknown = [name for name in links if name not in required]
           if unknown:
-              raise SystemExit(f"website points at unpublished assets: {unknown}")
+              raise SystemExit(f"download page points at unpublished assets: {unknown}")
 
           for name in required:
               if name.endswith(".apk"):
                   continue
               if name not in workflow:
                   raise SystemExit(f"release workflow does not build {name}")
+
+          # The release must stay limited to the two supported platforms.
+          for stale in ("macos", "linux", "apps/ios", "apps/web", "services/api"):
+              if stale in workflow:
+                  raise SystemExit(f"release workflow still mentions {stale}")
 
           print("download links ok")
           PY
